@@ -146,3 +146,44 @@ flushes shared notes to disk. Known quest references can still lag server change
 Repeatable quest usefulness is not inferred from a completion flag. Missing
 source records, hidden/event restrictions and generic material turn-ins may
 require additional checking in game.
+
+## 0.5.0 — Auction House favorite price history
+
+Implemented 2026-12-11:
+- Coin -> Favorites & price history, `/tome auctions` and `/tome prices`.
+  Uses the native starred favorites, not compendium bookmarks or another addon's
+  shopping lists. Clicking Scan favorites at an auctioneer starts a fresh query.
+- Native favorites minimum price, quantity and observation time; explicit
+  unlisted/unknown states. No division by quantity or claim of completed sales.
+  No cached Auctionator values are passed off as a fresh scan.
+- Account schema 3 adds `auctions.markets` without changing notes/settings.
+  Markets are partitioned by normalized realm and faction; keys preserve itemID,
+  itemLevel, signed itemSuffix and battlePetSpeciesID. Market selector and name/ID
+  search work outside the Auction House. Old favorites remain as historical data.
+- Every completed scan adds observations; identical timestamps replace only
+  that timestamp. Limits: 240 samples/item, 180-day lookback, 250 item variants
+  per market and 12 markets. No automatic deletion to make room for a new market
+  or variant; the UI reports capacity and offers confirmed per-item forgetting.
+- Item history has dated observations, availability/quantity, low/high/arithmetic
+  snapshot mean and first-to-last priced change. Charts use actual timestamps,
+  show gaps for unlisted/unknown records, and reuse native line/texture objects.
+- A fresh favorites browse query plus bounded pagination (30 pages maximum),
+  without per-item search spam. Uses native QueryAll when present to keep its
+  search context correct, and verifies that the public query actually fired.
+- Secure post-hooks detect other searches. Native readiness events resume
+  throttled work; no idle polling, periodic scanning or global error-handler
+  replacement. A short scheduled step allows native event handlers to finish.
+  A 30-second deadline and 15-second start cooldown bound stalled/repeated work.
+- No partial-result history commit. AH close/disable, favorites mutation, combat,
+  another query, failure/drop, module shutdown or invalid timestamps terminate
+  the scan. A pending earlier browse must finish before a new scan starts.
+
+Validation: `node work/validate-compendium.cjs` passes 291 simulated assertions
+(212 prior + 79 auction), 23 Lua files parse as 5.1 and 24 TOC files exist.
+New cases cover paged results, throttling, duplicate starts, source ownership,
+stale callbacks, server failures, secret values, native UI early returns, account
+persistence, faction/realm/variant separation, retention, capacity, chart gaps,
+and confirmed deletion. Original art and prior functionality pass their checks.
+Native API/UI semantics were checked against the Forever export (SOURCES.md).
+Live Auction House requests, price matching and chart appearance still require
+the user's manual client acceptance; no in-game scan was performed here.

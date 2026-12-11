@@ -23,7 +23,7 @@ load("Core/Compat.lua");load("Core/Persistence.lua");load("Core/Diagnostics.lua"
 T.Persistence:Initialize({});T.Diagnostics:Initialize()
 check(T.db.notes.left=="a new note" and T.db.version==3,"legacy notes survive migration")
 check(T.db.bookmark==4,"legacy bookmark survives migration")
-check(T.account.version==2,"account schema")
+check(T.account.version==3,"account schema")
 check(not T.Compat:IsSafe(secret),"secret rejected")
 check(not T.Compat:IsSafe({a={b=secret}}),"nested secret rejected")
 SecretProbe=function()return secret,"public"end

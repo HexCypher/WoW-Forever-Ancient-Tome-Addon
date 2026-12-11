@@ -61,3 +61,29 @@ Offline: 212 simulated assertions passed. Installed baked-data check scanned
 6106 quests, yielding six RFC quests plus two earlier chain steps. Client dynamic
 corrections, UI behavior, actual saving across logins and client performance are
 still awaiting these manual checks.
+
+## 0.5.0 manual check — pending
+
+1. `/reload`, visit an auctioneer and star a material plus an equipment item.
+   Include a favorite with no listings if possible.
+2. Coin -> Favorites & price history -> Scan favorites (or `/tome auctions`).
+   Wait for the saved count; compare prices and quantities with the native list.
+   The chart's metric is that list's minimum, not confirmed sales or cached prices.
+3. Click an item. Check its timestamp, price/availability and chart. Scan again
+   later; both observations should remain, even within the same hour.
+4. Try 7/30/90/180-day ranges and recorded-name/ID search. No-listing observations
+   must leave chart gaps rather than zero-price points.
+5. Close the Auction House and read the saved ledger. `/reload` and switch to
+   another character on this account; history should remain. Other realms or
+   factions should appear as separate markets.
+6. Start a scan then cancel, close the AH, alter favorites or start another native
+   search. Existing history must remain unchanged if the scan did not complete.
+7. Check behavior when throttled, unavailable or interrupted by combat. An
+   interrupted scan should require a new click, not resume an unsolicited query.
+8. Check the per-item Forget confirmation; history is removed only on the second
+   click, and the native favorite remains starred.
+9. Confirm notes, area plans, icon options and item tooltips remain functional.
+   Inspect `/tome diagnostics` if an error appears.
+
+Offline: 291 simulated assertions passed. Live scanning and UI validation remain
+pending; tests do not establish real-client compatibility or auction freshness.

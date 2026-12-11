@@ -110,6 +110,8 @@ function T:KnowledgeRows(route)
         return {},"Tome Options"
     elseif (route.mode=="areas" or route.mode=="areaquests") and self.AreaPlanner then
         return self.AreaPlanner:Rows(route,row)
+    elseif (route.mode=="auctions" or route.mode=="auctionhistory") and self.AuctionHistory then
+        return self.AuctionHistory:Rows(route,row)
     elseif route.mode=="page" then
         local page=R.pages[route.page]
         if page and R:Enabled(page.module)then
@@ -133,6 +135,9 @@ function T:KnowledgeRows(route)
         if not R:Enabled(ch.id)then row(rows,"Sealed chapter","Enable this chapter in the scribe's ledger.");return rows,title end
         if ch.id=="accountnotes" then return {},title end
         row(rows,"Within these leaves",ch.intro)
+        if ch.id=="economy" then
+            row(rows,"Favorites & price history","Scan your Auction House favorites and browse their prices over time",nil,function()L:Navigate({mode="auctions"})end)
+        end
         if ch.id=="quests" or ch.id=="atlas" or ch.id=="expeditions" then
             row(rows,"Area quest planner","Gather a zone or dungeon's quests, pickup locations and prerequisite chains",nil,function()L:Navigate({mode="areas"})end)
         end
@@ -234,7 +239,8 @@ function T:CreateKnowledge()
     k.search:SetScript("OnEscapePressed",function(b)b:ClearFocus()end)
     local function submit()
         local query=k.search:GetText();k.search:ClearFocus()
-        if L.current.mode=="areas" or L.current.mode=="areaquests" then L:Navigate({mode="areas",query=query})
+        if L.current.mode=="auctions" then L:Navigate({mode="auctions",query=query,market=L.current.market})
+        elseif L.current.mode=="areas" or L.current.mode=="areaquests" then L:Navigate({mode="areas",query=query})
         else search(k.filterKind,query,{provenance=k.filterSource,status=k.filterStatus}) end
     end
     k.search:SetScript("OnEnterPressed",submit)
@@ -301,10 +307,11 @@ function T:RenderKnowledge(refresh)
         if self.CloseAccountNotes then self:CloseAccountNotes()end
     end
     local areaMode=route.mode=="areas" or route.mode=="areaquests"
+    local auctionMode=route.mode=="auctions" or route.mode=="auctionhistory"
     local shared=route.mode=="chapter" and route.chapter=="accountnotes" and R:Enabled("accountnotes")
-    k.seek.caption:SetText(areaMode and "Seek area >" or "Seek name >")
-    k.kind:SetShown(not areaMode and not shared);k.source:SetShown(not areaMode and not shared);k.status:SetShown(not areaMode and not shared)
-    k.search:SetShown(not shared);k.seek:SetShown(not shared)
+    k.seek.caption:SetText(areaMode and "Seek area >" or auctionMode and "Find item >" or "Seek name >")
+    k.kind:SetShown(not areaMode and not shared and not auctionMode);k.source:SetShown(not areaMode and not shared and not auctionMode);k.status:SetShown(not areaMode and not shared and not auctionMode)
+    k.search:SetShown(not shared and route.mode~="auctionhistory");k.seek:SetShown(not shared and route.mode~="auctionhistory")
     k.search:SetText(route.query or "")
     k.filterKind,k.filterSource,k.filterStatus=route.kind,route.provenance,route.status
     k.kind.caption:SetText(route.kind or "Any kind");k.source.caption:SetText(route.provenance or "Any source")
@@ -314,7 +321,7 @@ function T:RenderKnowledge(refresh)
     for _,r in ipairs(rows)do
         local caption=text(r.title).."\n"..r.body
         k.measure:SetText(caption)
-        local height=math.min(280,math.max(37,k.measure:GetStringHeight()+14))
+        local height=r.chart and 212 or math.min(280,math.max(37,k.measure:GetStringHeight()+14))
         if used+height>300 and #pages[#pages]>0 then pages[#pages+1]={};used=0 end
         r.height=height;r.caption=caption;r.y=222+used;used=used+height;pages[#pages][#pages[#pages]+1]=r
     end
@@ -332,6 +339,8 @@ function T:RenderKnowledge(refresh)
             local entry=r
             b:ClearAllPoints();b:SetPoint("TOPLEFT",k,"TOPLEFT",side==1 and 140 or 570,-r.y);b:SetSize(290,r.height)
             b.caption:SetSize(290,r.height-4);b.caption:SetText(r.caption);b.caption:SetTextColor(unpack((r.key or r.action) and muted or ink))
+            if r.chart and self.AuctionHistory then self.AuctionHistory:DrawChart(b,r.chart)
+            elseif b.auctionChart then b.auctionChart:Hide()end
             b:SetScript("OnClick",function()
                 if entry.key then L:Navigate({mode="entity",key=entry.key})elseif entry.action then C:Guard("leaf-action",entry.action)end
             end)

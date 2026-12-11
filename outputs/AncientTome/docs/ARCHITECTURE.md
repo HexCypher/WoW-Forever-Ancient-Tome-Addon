@@ -13,7 +13,8 @@
    links, paginates and manages history; Modules supply chapter-specific readers.
 5. **Persistence** — Core/Persistence.lua migrates the original character DB in
    place and adds bounded discoveries, notes and goals. Account settings and
-   diagnostics and the two shared notebook leaves live in AncientTomeAccount.
+   diagnostics, the two shared notebook leaves, and observed auction history
+   live in AncientTomeAccount.
    Static databases are never saved twice.
 
 Compatibility access is centralized. Secret values are discarded before testing,
@@ -31,3 +32,10 @@ Reference (static), Live (current API), or Discovery (saved observation).
 No gameplay actions, casts, targeting, purchases, automated quest acceptance,
 movement, group invites or unsolicited addon messages are performed. Waypoints
 are created only from an explicit click. No remote telemetry is sent.
+
+Data/AuctionHistory.lua owns the manually started favorites query and its own
+event/timer lifecycle, separate from cancellable compendium searches. Secure
+post-hooks detect competing native queries without replacing their functions.
+History commits only after the complete response, with typed variant keys and
+realm/faction partitions. Presentation/AuctionLedger.lua supplies book rows and
+reused chart primitives. The Coin module's shutdown cancels its active scan.

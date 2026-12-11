@@ -1,4 +1,4 @@
-ANCIENT TOME 0.4.0 — THE WAYFARER'S GRIMOIRE
+ANCIENT TOME 0.5.0 — THE WAYFARER'S GRIMOIRE
 World of Warcraft: Forever | Interface 16001
 
 INSTALL
@@ -30,6 +30,7 @@ COMMANDS
 /tome notes                    Original writable leaves
 /tome account                  Account-wide shared notes (also /tome shared)
 /tome area Ragefire Chasm       Find a destination's quests (RFC also works)
+/tome auctions                 Favorites scans and price history (also /tome prices)
 /tome marks                    Bookmarked knowledge entries
 /tome filter kind=quest min=10 max=20 status=active source=static
 /tome annotate <text>           Save up to 650 characters on the current entry
@@ -63,7 +64,8 @@ SAVED DATA
 Existing character notes, bookmark, spread, scale, sound and position migrate in
 place. Character discoveries, history position, marginalia, goals and bookmarks
 use AncientTomeDB. Module switches, diagnostics and the new shared notes use
-AncientTomeAccount. Shared notes are local to this installation and WoW account,
+AncientTomeAccount. Auction price history also uses that account-wide variable.
+Shared notes and histories are local to this installation and WoW account,
 including its characters on other realms; they do not sync across computers.
 WoW writes data on normal logout or /reload. No saved-variable files are replaced
 by installation. Discoveries are capped at 1500, journal entries at 200, and
@@ -72,7 +74,7 @@ remain available to cross-references from other chapters.
 
 VALIDATION
 Run node work/validate-compendium.cjs from the development checkout. This checks
-Lua 5.1 parsing, the TOC, original art and 212 simulated behavior assertions.
+Lua 5.1 parsing, the TOC, original art and 291 simulated behavior assertions.
 It does not establish compatibility. See docs/CLIENT-ACCEPTANCE.md for the actual
 client observations and docs/DEVELOPMENT.md for implemented scope and remaining
 work. Diagnostic runtime reports record the real build, interface and Lua version.
@@ -133,3 +135,36 @@ restrictions can apply). No matching record does not prove there are no quests.
 Repeatable quests can remain useful after completion; use All quests to see them.
 The installed baked reference yielded six RFC quests and two earlier Hidden
 Enemies steps in the offline check. Live source corrections may change results.
+
+AUCTION HOUSE FAVORITES AND PRICE HISTORY (0.5.0)
+1. Star the items you want to follow in the native Auction House favorites list.
+2. Keep the Auction House open, then open Coin -> Favorites & price history,
+   or use /tome auctions.
+3. Click Scan favorites. The native Auction House switches to its favorites
+   results. Wait for the saved-observations message before starting another search.
+4. Click a recorded item for dated prices, quantity listed, low/high/average,
+   and a chart. Click History range to cycle 7, 30, 90 and 180 days.
+5. Scan again on later visits to add observations. You can read saved history
+   anywhere and search recorded item names or IDs above the ledger.
+
+The recorded price is exactly the minimum shown in the native favorites list;
+it is not a completed-sale price, guaranteed purchase quote or Auctionator cache.
+No listings and unavailable prices are recorded as gaps, never zero prices.
+Item level, suffix and battle pet species variants keep separate histories.
+Histories are shared across this account and separated by realm/faction. Click
+Market to browse another stored market; new scans always use your current market.
+Different characters may have different favorites; previously scanned items stay
+in the ledger even if they are later removed from the native favorites list.
+
+Each completed scan saves a timestamped observation. Records keep the most recent
+240 observations per variant within 180 days, up to 250 variants per market and
+12 markets. Forget this item's history requires a second confirming click and
+does not unstar the item in the Auction House. It can free space for new records.
+Normal logout or /reload writes histories to disk along with your shared notes.
+
+Scans require an open Auction House and public, unrestricted data. The scanner
+waits for native throttling readiness, gathers all result pages, and cancels on
+combat, AH closure, changed favorites, another search, failure or a 30-second
+timeout. Cancelled scans leave previous observations intact. Wait 15 seconds
+between scans. No background/offline scan, purchases, bids or auction posts are
+performed. Auctionator and QuestieDB are not required for favorite scanning.

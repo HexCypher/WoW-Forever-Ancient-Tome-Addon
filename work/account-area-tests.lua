@@ -6,7 +6,7 @@ local function load(name)assert(loadfile("outputs/AncientTome/"..name))("Ancient
 local firstCharacter=T.db
 local account={version=1,modules={quests=true},notes={left="Alt mage needs 10 linen cloth",right="Keep all boar meat"}}
 T.Persistence:Initialize(account)
-check(account.version==2 and account.modules.quests,"account schema migration preserves preferences")
+check(account.version==3 and account.modules.quests,"account schema migration preserves preferences")
 check(account.notes.left=="Alt mage needs 10 linen cloth","existing shared text survives initialization")
 T:CompendiumCommand("account","")
 check(T.accountNotes:IsShown() and not T.knowledge.search.shown,"shared chapter has editable leaves, not search fields")

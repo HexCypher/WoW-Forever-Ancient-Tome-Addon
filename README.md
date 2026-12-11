@@ -3,7 +3,7 @@
 An illustrated grimoire you can open and browse in game, with linked reference
 pages, personal notes, and a shared account ledger.
 
-Current version: **0.4.0**. Targets WoW Forever, interface **16001**.
+Current version: **0.5.0**. Targets WoW Forever, interface **16001**.
 
 ## Features
 
@@ -14,6 +14,8 @@ Current version: **0.4.0**. Targets WoW Forever, interface **16001**.
 - Two scrollable account-wide notes pages for material requests and alt plans.
 - Area quest planning with pickup locations, levels, prerequisite chains, and
   the current character's progress. Search a dungeon or zone, such as RFC.
+- Auction House favorites scans with saved prices, availability, dated history,
+  and charts under the **Coin** tab. No Auctionator dependency for this feature.
 
 ## Installation
 
@@ -41,6 +43,7 @@ Left-click the floating book to open it; right-click for options.
 | `/tome options` | Icon and tooltip settings |
 | `/tome account` | Shared notes, also available from the **Shared** tab |
 | `/tome area RFC` | Ragefire Chasm destination search |
+| `/tome auctions` | Auction House favorites and price history |
 | `/tome search <name>` | Compendium name index |
 | `/tome notes` | Original character-specific notes |
 | `/tome icon reset` | Restores a hidden or misplaced icon |
@@ -50,10 +53,19 @@ Shared notes save as you type; WoW writes them to disk on normal logout or
 Quest progress remains character-specific. Area plans include all factions and
 classes and do not guarantee quest eligibility or exhaustive server coverage.
 
+For prices, star items in the native Auction House, open **Coin → Favorites &
+price history**, and click **Scan favorites** while the Auction House is open.
+Each completed scan records the price displayed in the favorites list. Click an
+item for its dated observations, low/high/average and 7/30/90/180-day chart.
+History is shared across characters on this account, separated by realm and
+faction, and can be read away from the Auction House. Up to 240 observations per
+variant are kept within 180 days. Scans are manual; history starts with your
+first scan and is not a record of completed sales.
+
 See [installation and command details](outputs/AncientTome/INSTALL.txt),
 [development notes](outputs/AncientTome/docs/DEVELOPMENT.md), and
 [manual client checks](outputs/AncientTome/docs/CLIENT-ACCEPTANCE.md).
-The current build passed 212 simulated checks and an offline RFC check against
+The current build passed 291 simulated checks; the area planner also passed an offline RFC check against
 installed QuestieDB data; these do not replace in-game verification.
 
 ## Source and licensing

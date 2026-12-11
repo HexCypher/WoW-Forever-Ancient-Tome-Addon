@@ -58,6 +58,7 @@ function R:SetEnabled(id, enabled)
     if not module then return false end
     T.account.modules[id] = enabled == true
     module.status = enabled and "ready-unverified" or "disabled"
+    if not enabled and module.shutdown then T.Compat:Guard("shutdown:"..id,module.shutdown,module) end
     if enabled and module.init then
         local ok = T.Compat:Guard("init:" .. id, module.init, module)
         if not ok then module.status = "failed" end

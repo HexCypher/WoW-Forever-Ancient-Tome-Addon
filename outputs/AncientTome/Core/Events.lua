@@ -6,6 +6,7 @@ function T:StartCompendium()
     self.Diagnostics:Initialize();R:Initialize()
     if self.Launcher then C:Guard("launcher",self.Launcher.Create,self.Launcher)end
     if self.ItemTooltips then C:Guard("item-tooltips",self.ItemTooltips.Initialize,self.ItemTooltips)end
+    if self.AuctionHistory then C:Guard("auction-history",self.AuctionHistory.Initialize,self.AuctionHistory)end
     local frame=CreateFrame("Frame");self.eventFrame=frame
     local events={"PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED","PLAYER_EQUIPMENT_CHANGED","QUEST_LOG_UPDATE","QUEST_TURNED_IN","ZONE_CHANGED_NEW_AREA","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","TRADE_SKILL_CLOSE","GROUP_ROSTER_UPDATE","ENCOUNTER_END","ACHIEVEMENT_EARNED","PLAYER_LEVEL_UP","ITEM_DATA_LOAD_RESULT","ADDON_LOADED","PLAYER_LOGOUT","DISPLAY_SIZE_CHANGED","UI_SCALE_CHANGED"}
     for _,event in ipairs(events)do C:Register(frame,event)end
@@ -62,6 +63,7 @@ function T:CompendiumCommand(command,value)
     if command=="options" or command=="config" then route={mode="options"}
     elseif command=="account" or command=="shared" then route={mode="chapter",chapter="accountnotes"}
     elseif command=="area" then route={mode="areas",query=value}
+    elseif command=="auctions" or command=="prices" then route={mode="auctions"}
     elseif command=="icon"and value=="reset"then self.Launcher:Reset();self:SyncOptions();return true
     elseif command=="index"then route={mode="index"}
     elseif command=="search"then route={mode="search",query=value}
@@ -103,6 +105,7 @@ function T:CompendiumCommand(command,value)
         message("Left-click the floating tome to open it; right-click for options. /tome options; /tome icon reset restores a hidden icon.")
         message("Compendium: /tome index, search <name>, entry <kind:id>, chapter <id>, guide, marks, modules, diagnostics, report.")
         message("/tome account opens shared notes. /tome area <zone or dungeon> gathers destination quests and prerequisite chains.")
+        message("/tome auctions opens favorite price history. Visit an auctioneer and click Scan favorites to record prices.")
         message("/tome filter kind=quest min=10 max=20 status=active source=static; /tome place <name>; /tome annotate <text>; /tome capture.")
         return false
     else return false end

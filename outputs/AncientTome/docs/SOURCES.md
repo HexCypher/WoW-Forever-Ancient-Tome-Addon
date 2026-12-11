@@ -110,3 +110,25 @@ copying the database into this distribution. It executes the planner against
 6106 stored quests: RFC quests 5722, 5723, 5724, 5725, 5728 and 5761; prerequisite
 steps 5726 and 5727. This check excludes client dynamic corrections and is not
 a claim of exhaustive current server coverage or live compatibility.
+
+## 0.5.0 favorites scan API audit (2026-12-11)
+
+Reviewed the [Forever AuctionHouse API export](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/AuctionHouseDocumentation.lua):
+SearchForFavorites, favorites availability/membership, GetBrowseResults,
+HasFullBrowseResults, RequestMoreBrowseResults, throttling readiness, and browse
+update/added/failure events. BrowseResultInfo exposes itemKey, totalQuantity and
+minPrice; ItemKey preserves level, suffix and pet species alongside item ID.
+
+[Native favorites query/UI context](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_AuctionHouseUI/Shared/Blizzard_AuctionHouseFrame.lua),
+blob `4f7674bc9a3f0d19ed146c6d0c45961d14289c50`, was checked for QueryAll and
+SearchForFavorites behavior, including its early return before sort data loads.
+[Native minimum-price display](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_AuctionHouseUI/Shared/Blizzard_AuctionHouseTableBuilder.lua),
+blob `f744184084498fa6ade8d9e6bce043c0ff35459d`, displays minPrice directly and
+shows unavailable when totalQuantity is zero. The addon records this exact metric
+without relabeling it as completed sales or assuming an item-stack conversion.
+The browse-results reader (blob `4cf56254e870f64e26d5f18d96233674f0a5f91d`)
+was checked for separate initial and appended result batches.
+
+No Blizzard implementation or artwork is bundled. References are kept only in
+the ignored development reference folder. New scanning/history/chart code is
+original. No additional third-party database or dependency was introduced.
