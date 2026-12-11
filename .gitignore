@@ -1,0 +1,6 @@
+work/reference/
+work/research/
+work/dependencies/
+work/verify-*/
+outputs/*.zip
+node_modules/

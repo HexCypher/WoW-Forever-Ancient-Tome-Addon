@@ -1,0 +1,2 @@
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+http.createServer((req,res)=>{if(req.url==='/'||req.url==='/Grimoire-Preview.html'){res.setHeader('Content-Type','text/html; charset=utf-8');fs.createReadStream(path.resolve('outputs/Grimoire-Preview.html')).pipe(res)}else{res.statusCode=404;res.end('Not found')}}).listen(8765,'127.0.0.1',()=>console.log('Preview: http://127.0.0.1:8765/'));

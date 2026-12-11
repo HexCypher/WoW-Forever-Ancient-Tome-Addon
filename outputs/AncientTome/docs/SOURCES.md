@@ -1,0 +1,86 @@
+# Source inventory and reuse decisions
+
+Reviewed 2026-12-09. An upstream Forever label is evidence of intended targeting,
+not evidence that this grimoire adapter works in the actual installed client.
+No third-party addon is merged into AncientTome or hidden behind its interface.
+
+| Source | Version / evidence | License reviewed | Decision |
+|---|---|---|---|
+| [ForeverDB](https://foreverdb.net/addon) | Native Forever companion; public page describes 0.57.22 | No reusable source license established from official materials | No copied code/data or undocumented internal access. Reconsider if a licensed provider API is published. |
+| [QuestieDB](https://github.com/Questie/QuestieDB) | 1.1.11, commit `3544060832c89501431f34cad50f08a036cb137c`; official Forever-only TOC 16001; consumer contract 1 | Mixed historical rights; GPLv3 consent for named contributors; root license explicitly describes uncertainty | Selected initial source as an unmodified, separately installed dependency. Original adapter uses the documented public Entity and Support APIs. No data or provider code redistributed in our ZIP. |
+| [Questie](https://github.com/Questie/Questie) | Current project delegates database access to QuestieDB | Same historical licensing concern | Questie's UI, tracking and automation are not needed. Consume standalone QuestieDB instead. |
+| [AtlasLoot Continued](https://www.curseforge.com/wow/addons/atlasloot-continued) | Forever 13061 release observed; current project updated Dec 8 | Current page says All Rights Reserved; older Forever project/release pages say GPLv2 | Inconsistent coverage. No extraction or bundling until the exact file license and schema are resolved. Native encounter API and personal records are used instead. |
+| [TomTom](https://www.curseforge.com/wow/addons/tomtom/source) | v4.5.0-release explicitly lists Forever; source at repos.curseforge.com/wow/tomtom | All Rights Reserved | Optional AddWaypoint interoperability only; no copied arrow, navigation algorithm or libraries. Native waypoint fallback. |
+| [Auctionator](https://www.curseforge.com/wow/addons/auctionator) | Current package lists Forever; advertised GitHub wiki unavailable during review | Current project says All Rights Reserved | Optional version-1 price/age API only, guarded by presence and TOC targeting. No database copying, scans, purchases or pricing algorithm import. Adapter remains pending live verification. |
+| [Forever Dungeon Journal](https://www.curseforge.com/wow/addons/forever-dungeon-journal) | Forever 1.60.1, updated Sep 30 | All Rights Reserved | No copied mechanics, journal data or UI. Native public encounter records only. |
+| [ericosg/wow-forever-addons](https://github.com/ericosg/wow-forever-addons) | `46e264cf7a7ef9c6ac8f04e9e047e3a82965691e`; CharacterJournal and ForeverDevKit report client tests | MIT | Adapted narrowly: read-only error snapshots, secret-safe inspection and event-driven profession collection pattern. MIT notice retained in THIRD_PARTY.txt. No whole addon embedded. |
+| [Thunderz96/forever-addon-kit](https://github.com/Thunderz96/forever-addon-kit) | `8dc297689059dd204bf8663a05aaa36d6a628b76`; September beta baseline | MIT | Research reference for event-registration failures and modern API pitfalls. No legacy shim copied; older observations are not treated as current validation. |
+| [matejkadlec/forever-addons](https://github.com/matejkadlec/forever-addons) | Native Forever collection reviewed Dec 9 | First-party code All Rights Reserved; per-component exceptions | No first-party code, data or algorithms copied. Existing third-party exceptions do not license the whole repository. |
+| [Blizzard UI reference mirror](https://github.com/reckhou/WoWBlzCode) | Forever API index corresponding to installed 1.60.1.71309 | Blizzard-owned UI export | API/signature research only. No Blizzard assets redistributed. |
+
+QuestieDB archive SHA-256:
+`9979b01bb91ea430cd3492736a271608dab6021102e54c887b5112a2c382fc4f`
+
+The official release was downloaded for local testing and separate installation.
+Its source license, GPL text and provenance remain in its own folder. Download:
+https://github.com/Questie/QuestieDB/releases/tag/v1.1.11
+
+## Data semantics audited
+
+- Use QuestieDB.Get, not GetRaw: preserve Forever corrections and locale.
+- Baked flavor uses TOC `X-Flavor`; ModeIndicator.expansion is nil in baked mode.
+- AreaID and UiMapID are distinct. Preserve zero coordinates; ignore -1 instance
+  sentinels. Do not reapply Era-to-Forever transformations to converted data.
+- Some provider support routes are historical compatibility references. A known
+  map is not proof that an entrance is accessible. Treat routes as reference data.
+- Never display deprecated NPC health placeholders as statistics.
+- `nextQuestInChain` is a scalar supersession relationship, not an array of rewards.
+- Quest rewards and NPC loot require reverse item relationships, evaluated lazily.
+- Provider tables stay provider-owned. The grimoire saves player notes and bounded
+  observations, not a second static database.
+
+Native encounter schema was checked against:
+https://github.com/reckhou/WoWBlzCode/blob/master/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/EncounterJournalDocumentation.lua
+and Blizzard_EncounterJournal/Mainline/Blizzard_EncounterJournal.lua in the same
+Forever export. No Blizzard implementation code was copied. Journal encounter
+IDs and ENCOUNTER_END encounter IDs use separate entity namespaces. Journal
+selection and filters are never changed by the bridge.
+
+Auctionator API v1 signature also corroborated by a native Forever consumer:
+https://github.com/masterred92/DwarfExplorersBible
+TomTom AddWaypoint(map,x,y,options) is an optional method call, with a native map
+waypoint fallback. Both bridges additionally require installed Interface 16001
+metadata and method probes; this gate is not a substitute for live acceptance.
+
+## 0.3.0 source audit
+
+Accepted: ReagentSkillTips 1.9.0, interface 16001, MIT.
+Repository: https://github.com/megasejfar/ReagentSkillTips
+Pinned revision: 5ac8bd081aff23131bd112d5e74fbcfa68fc3b0f
+Data.lua blob: f205da4ffb708520af52935c95116948b420e052
+Audited input SHA256 (LF UTF-8):
+425891b28949e5b9d4da8f757d8d638b8eacd64c3616aafc6794bcd223b6bf75
+Its embedded data notice attributes LibProfessionDB v1.10.1, Copyright (c) 2026
+Pimptasty, MIT. The host project is Copyright (c) 2026 Fenthras, MIT. Both full
+notices are in THIRD_PARTY.txt. The source identifies Forever 1.60.1.70938 for
+recipes, 1.60.1.71139 for later skill/output metadata; only reagent-to-profession
+membership was extracted. No skill levels, prices or recipe executable code were
+imported. No complete third-party UI or database is bundled.
+
+Reproduce: fetch Data.lua at the pinned commit into work/research/
+ReagentSkillTips-Data.lua, then node work/build-crafting-index.cjs. --check compares
+the generated index with the shipped file. The parser extracts numeric reagent
+IDs and profession groups without executing downloaded Lua.
+
+Not incorporated: Crafting Uses and Profession Tooltip carry All Rights Reserved
+notices. KW Reagent Uses' CurseForge MIT label conflicts with its current GPL-3.0
+repository, whose history explains cmangos-derived data; no part was imported.
+
+Tooltip API reviewed in the Forever Blizzard export, not assumed from Classic:
+https://github.com/reckhou/WoWBlzCode/blob/master/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_SharedXMLGame/Tooltip/TooltipDataHandler.lua
+Blob ce3e99f7754d3028127c35ad11b56d2607853b61: AddTooltipPostCall callback receives
+(tooltip, tooltipData) after native lines and before Show. The implementation
+uses this public post-hook, with safe ID access, bounded output, and duplicate
+line checks. C_Item.GetItemInfo's 11th return is per-item vendor sell value.
+Profession observation uses GetBaseProfessionInfo.professionName from the Forever
+TradeSkillUI API (documentation blob a1a31106a1d600addccfbd27a559b69a4777f2ef).

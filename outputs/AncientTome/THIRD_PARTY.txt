@@ -1,0 +1,95 @@
+Ancient Tome 0.3.0 attribution
+
+The diagnostic error-snapshot approach and profession-window collection pattern
+were adapted from ForeverDevKit and CharacterJournal by ericosg.
+Repository: https://github.com/ericosg/wow-forever-addons
+Revision: 46e264cf7a7ef9c6ac8f04e9e047e3a82965691e
+Relevant files: addons/ForeverDevKit/ForeverDevKit.lua;
+addons/CharacterJournal/Professions.lua and Collect.lua.
+Only the necessary patterns were adapted; their complete addons are not bundled.
+
+MIT License
+
+Copyright (c) 2026 ericosg
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+QuestieDB is a separate, optional provider. Its authors include Logonz, Muehe,
+TheCrux/BreakBB, Drejjmit, Cheeq, TechoHunter, Yttrium and historic Questie contributors.
+Its licenses and attribution stay with the official unmodified dependency.
+No QuestieDB database or implementation is included in this addon's archive.
+
+TomTom and Auctionator are optional runtime integrations. Their code and artwork
+are not included. See docs/SOURCES.md for source versions and compatibility limits.
+
+Crafting use index (Data/CraftingUses.lua)
+Derived on 2026-12-09 from ReagentSkillTips 1.9.0 Data.lua, by Fenthras:
+https://github.com/megasejfar/ReagentSkillTips
+Revision: 5ac8bd081aff23131bd112d5e74fbcfa68fc3b0f
+Data.lua Git blob: f205da4ffb708520af52935c95116948b420e052
+That data derives from LibProfessionDB v1.10.1 by Pimptasty, Forever 1.60.1.70938.
+Only item-to-profession membership was retained: 588 materials, from 2511 recipes.
+Recipe levels, trainer data, prices, other addon UI and executable code were not
+imported. The reduction script is work/build-crafting-index.cjs in the checkout.
+Both applicable MIT notices follow.
+
+MIT License
+
+Copyright (c) 2026 Fenthras
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+MIT License
+
+Copyright (c) 2026 Pimptasty
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

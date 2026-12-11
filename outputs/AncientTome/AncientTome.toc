@@ -1,0 +1,30 @@
+## Interface: 16001
+## Title: Ancient Tome
+## Notes: A linked knowledge compendium and weathered field journal for Forever.
+## Author: Codex
+## Version: 0.3.0
+## SavedVariables: AncientTomeAccount
+## SavedVariablesPerCharacter: AncientTomeDB
+## OptionalDeps: QuestieDB, TomTom, Auctionator
+## Category: Roleplay
+
+Content.lua
+State.lua
+Core\Compat.lua
+Core\Persistence.lua
+Core\Diagnostics.lua
+Core\Registry.lua
+Core\Logic.lua
+Data\QuestieDB.lua
+Data\Live.lua
+Data\Bridges.lua
+Data\CraftingUses.lua
+Chapters\Catalog.lua
+Book.lua
+Presentation\Knowledge.lua
+Presentation\Launcher.lua
+Presentation\Options.lua
+Presentation\ItemTooltips.lua
+Core\Events.lua
+Bootstrap.lua
+Bindings.xml

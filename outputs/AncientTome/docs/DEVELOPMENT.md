@@ -1,0 +1,105 @@
+# Development manifest
+
+## Milestone 1 — baseline and audit
+Complete: source and installed-client audit; baseline commit; license/source
+inventory; five-layer architecture. Current target 1.60.1.71309 / interface 16001.
+
+## Milestone 2 — registry and Quest Compendium proof
+Implemented: module isolation, optional provider contract, typed entity keys,
+quest prerequisites/givers/objectives, item acquisition links, incremental reverse
+rewards and creature loot, contextual universal search, history and persistence
+migration, diagnostic records. 41 original behavior assertions and 44 new core
+assertions pass in the offline harness. This does not establish client compatibility.
+
+## Client acceptance
+Pending. The runtime diagnostic facility records build, interface, Lua version,
+missing APIs, failed event registrations, module initialization failures and
+grimoire Lua errors. Only actual observed feature tests may be marked verified.
+
+## Dependencies
+AncientTome remains usable alone. QuestieDB 1.1.11 Forever supplies broad static
+reference content when installed. TomTom and Auctionator are optional API bridges.
+No complete third-party addon, API shim or static database is embedded.
+
+## Current limits / expansion gates
+No guessed creature health, class weights, drop probabilities, travel times,
+trainer inventory, boss mechanics or cross-player quest completion. Exact data
+coverage belongs to the selected source and is displayed as such. Unknown facts
+remain unknown. Additional licensed providers can register without presentation changes.
+
+Technical debt: localization of original prose; provider-specific coverage tests;
+measured real-client heap/latency; more than one client build; exact equipment
+variant comparisons; fuller profession acquisition and encounter datasets.
+
+## Milestone 3 — shared presentation and live chapters
+Implemented all nine chapter entry points on the original art, paginated inked
+references, source labels, tooltips, bookmarks, history, marginalia, contextual
+filters, module switches and the original field guide. Live collectors cover
+quest log, equipped items, public roster, visited maps, profession-window recipes,
+quest completions, encounters, achievements and levels. Native waypoint support,
+read-only journal sections/current-filter loot, equipment stat differences and
+optional Auctionator/TomTom API bridges are implemented.
+
+Validation: 41 original + 44 core + 33 integration assertions = 118. All 15 Lua
+files parse as 5.1; all 16 TOC assets exist. This is offline validation, not module
+compatibility certification. See CLIENT-ACCEPTANCE.md for observed live coverage.
+
+## Implemented scope by chapter
+| Chapter | Implemented | Unavailable or still gated |
+|---|---|---|
+| Bestiary | Source levels, locations, quests, reverse loot/vendor links | Health, abilities, drop probabilities |
+| Armory | Items, sources, equipped links, stat deltas, higher-level candidates | Class scoring, set effects, reliable usability rankings |
+| Quests | Chains/prerequisites, objectives, givers, rewards, live completion | Provider omissions, complete eligibility evaluation |
+| Atlas | Source regions/entrances, discoveries, personal points, waypoints | Transportation graph and travel times |
+| Professions | Observed recipes, ingredients/output links, estimated costs | Trainers and unobserved profession catalogs |
+| Expeditions | Source entrances, native map encounters/sections, current-filter loot, witnessed outcomes | Client journal gaps; no copied AtlasLoot data |
+| Economy | Vendor values, optional cached auction prices/age, material estimates | Scanning, trades, profit projections, market history |
+| Journal | Character/equipment, new milestones and discoveries | Historical reconstruction |
+| Party | Public names/classes/roles, linked local goals | Synchronization, remote progress, ability recommendations |
+
+## Performance and persistence limits
+No idle OnUpdate or polling is introduced. Search is cancellable and pauses in
+combat, with 120 records per timer batch and 300 returned matches. Reverse loot
+is 40 items per batch, capped at 300 links. Profession collection is 30 recipes
+per batch. Frames are reused; entity cache is 256 entries; history is 60 routes.
+Source datasets remain owned by QuestieDB. Saved discoveries are capped at 1500.
+Module switches stop further collection and hide the chapter; saved discoveries
+are intentionally retained for links from other chapters. Reference, economy,
+waypoint and profession capabilities can be queried through the registry.
+
+Remaining debt: live measurement of index latency and memory; finer provider
+schema and capability coverage; localization; robust newest-discovery retention
+when many recipes share a timestamp; filters for negative prerequisite semantics;
+optional-provider live acceptance; automated generation of a new offline preview.
+
+## 0.3.0 — floating launcher, options, and item-use annotations
+
+Implemented 2026-12-09:
+- Floating miniature of the existing cover; left-click toggles the tome, right-click
+  opens a parchment options spread. Unlocked dragging saves normalized position.
+- Icon size (24–128), horizontal/vertical position, visibility, drag lock and reset.
+  Changes apply immediately per character. Resolution changes clamp to the screen.
+- Options link beside Ledger; /tome options and /tome icon reset remain available
+  when the icon is hidden. Existing notes, bookmarks and chapter settings migrate.
+- Item tooltip annotations for quest uses, crafting professions, vendor sell value
+  per item; master and individual switches. Covers native bag/inventory/merchant
+  tooltips and clicked chat item links through the modern item-tooltip callback.
+- Compact reference of 588 materials derived from 2511 Forever recipes, with both
+  MIT notices retained. Personal recipe observations add uses, including alternatives.
+- Quest rewards alone do not imply quest usage. QuestieDB supplies objective/source
+  references. Unknown sell prices are omitted; zero is shown as no sell value.
+- Addon scan tooltips, secret IDs, forbidden tooltips and combat are skipped. No
+  gameplay actions, global error-handler replacement, or continuous polling added.
+
+Validation: 165 simulated assertions (41 original, 44 core, 33 prior integration,
+47 launcher/tooltip), all 19 Lua files parse as 5.1, all 20 TOC files exist. The
+static index reproduces exactly from the pinned source; Boar Ribs -> Cooking is
+checked. Installed client manifest now reports 1.60.1.71346. In-game validation of
+these additions is pending the user's manual /reload and checks.
+
+Known limits: bundled profession membership reflects an older Forever data
+snapshot (1.60.1.70938), not a claim of exhaustive current crafting coverage.
+Profession names in the compact static reference are English. The tooltip is
+intentionally a shortlist (up to four professions, plus a remaining count).
+Annotation toggles take effect on the next tooltip rebuild/re-hover. The launcher
+retains the book's cover-first toggle behavior. No new third-party addon required.

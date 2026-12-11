@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="ANCIENTTOME_TOGGLE" header="ANCIENTTOME">
+        if AncientTome then AncientTome:Toggle() end
+    </Binding>
+</Bindings>

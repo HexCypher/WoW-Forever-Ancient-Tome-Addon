@@ -1,0 +1,105 @@
+ANCIENT TOME 0.3.0 — THE WAYFARER'S GRIMOIRE
+World of Warcraft: Forever | Interface 16001
+
+INSTALL
+Copy AncientTome into _forever_\Interface\AddOns. Keep the folder name exactly
+AncientTome. Install the official QuestieDB 1.1.11 Forever release separately for
+the full static reference. Its license and files remain in its own folder:
+https://github.com/Questie/QuestieDB/releases/tag/v1.1.11
+Fully restart the client after adding a new dependency. Enable both addons.
+TomTom and Auctionator are optional; only Forever builds are eligible.
+AncientTome does not bundle or redistribute those databases.
+
+READING
+/tome shows the cover. Open the tome, then choose a chapter tab or click an inked
+reference. Type a name in the upper-left line and press Enter or Seek name.
+The upper-right controls cycle kind, source and quest status. Next/Previous leaf
+and the mouse wheel browse long entries. Index, Back and Forward navigate the
+knowledge graph. Mark entry saves a bookmark; the ribbon opens marked entries.
+Field guide returns to the original six chapters and handwritten leaves.
+The original artwork, cover, sounds, scaling, dragging and notes remain intact.
+The original guide retains its paper-fold animation; compendium leaves use an
+immediate readable turn with the existing sound.
+
+COMMANDS
+/tome index                    Compendium contents
+/tome search <name>             Search all providers
+/tome entry quest:783           Open a typed reference (example identifier)
+/tome chapter quests            Open a chapter
+/tome guide                    Original guide
+/tome notes                    Original writable leaves
+/tome marks                    Bookmarked knowledge entries
+/tome filter kind=quest min=10 max=20 status=active source=static
+/tome annotate <text>           Save up to 650 characters on the current entry
+/tome annotate clear           Erase that entry's marginalia
+/tome place <name>              Remember your current coordinates
+/tome capture                  Read loot from the currently open native journal
+/tome modules                  Enable/disable modules in the scribe's ledger
+/tome enable <id>               Enable one module
+/tome disable <id>              Disable one module
+/tome diagnostics              Read the diagnostic ledger
+/tome report                   Print the same report locally in chat
+/tome scale 0.85                Size from 0.65 to 1.25
+/tome reset                     Centre the book, preserving your notes
+/tome help                      Command summary
+Chapter IDs: bestiary, armory, quests, atlas, professions, expeditions, economy,
+journal, party. The separate reference module controls QuestieDB access.
+
+SOURCES AND PRIVACY
+Static = QuestieDB's Forever reference. Live = current public client information.
+Discovery = something recorded through your own play or profession window.
+Open your profession window to collect recipes. Equipment compares stat changes;
+it does not promise a best-in-slot recommendation. Auctionator supplies cached
+prices and age when available. Unknown ingredient prices are never zero.
+Journal loot respects the native journal's current filters. Map/boss coverage
+may be empty on this client. Unavailable abilities, trainers, travel routes,
+mechanics and other players' progress are never invented.
+Party objectives are a local plan; this addon does not send messages or automate
+movement, crafting, trading, combat, quest acceptance or turn-ins.
+
+SAVED DATA
+Existing character notes, bookmark, spread, scale, sound and position migrate in
+place. Character discoveries, history position, marginalia, goals and bookmarks
+use AncientTomeDB. Module switches and diagnostics use AncientTomeAccount.
+WoW writes data on normal logout or /reload. No saved-variable files are replaced
+by installation. Discoveries are capped at 1500, journal entries at 200, and
+entity bookmarks at 100. Disabled chapters stop collection; existing records
+remain available to cross-references from other chapters.
+
+VALIDATION
+Run node work/validate-compendium.cjs from the development checkout. This checks
+Lua 5.1 parsing, the TOC, original art and 165 simulated behavior assertions.
+It does not establish compatibility. See docs/CLIENT-ACCEPTANCE.md for the actual
+client observations and docs/DEVELOPMENT.md for implemented scope and remaining
+work. Diagnostic runtime reports record the real build, interface and Lua version.
+The older standalone Grimoire-Preview.html shows only the original field guide.
+
+TROUBLESHOOTING
+/tome reset restores position. /tome diagnostics records missing APIs, callback
+failures, failed event registrations, initialization failures and relevant Lua
+errors already captured by the client's ScriptErrorsFrame. If reference records
+are missing, verify QuestieDB's Forever build is loaded. For Lua error details,
+use /console scriptErrors 1 and /reload, then reproduce the issue. Restore your
+preferred scriptErrors setting afterwards. No global error handler is replaced.
+
+
+FLOATING ICON AND OPTIONS (0.3.0)
+After /reload, a small tome appears near the lower-right side of the screen.
+Left-click: open / put away. Right-click: options. Drag to reposition when unlocked.
+Options provides icon size, X/Y position, drag lock, visibility and reset, plus
+switches for item-tooltip annotations. These settings are saved per character.
+The Options link in the open compendium and /tome options open the same section.
+/tome icon reset restores a hidden or misplaced launcher.
+
+ITEM TOOLTIPS
+Known uses appear below ordinary bag, inventory, merchant and chat-link item
+information: quest use, crafting professions, and vendor sell value per item.
+A recipe source index is included; no additional addon is needed for crafting
+labels. Quest relationships use the already optional QuestieDB. Your observed
+profession recipes supplement the index. Unknown facts are not invented.
+Example format: Tome uses: Quest item, Cooking / Vendor sell: 2s each.
+That is a format example; each real item's price and uses come from its own data.
+Re-hover after changing options. Annotations skip combat and restricted values.
+The bundled crafting reference covers 588 materials from a pinned Forever source;
+it is not exhaustive and may lag newer recipes. Full source/license details are
+in docs/SOURCES.md and THIRD_PARTY.txt.
