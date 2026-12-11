@@ -4,11 +4,15 @@ T.Persistence = P
 
 function P:Initialize(account)
     account = type(account) == "table" and account or {}
-    account.version = 1
+    account.version = 2
     for _, key in ipairs({ "modules", "diagnostics", "acceptance" }) do
         if type(account[key]) ~= "table" then account[key] = {} end
     end
     T.account = account
+    account.notes = type(account.notes) == "table" and account.notes or {}
+    for _, side in ipairs({"left", "right"}) do
+        if type(account.notes[side]) ~= "string" then account.notes[side] = "" end
+    end
     local db = T.db -- The original Initialize has already preserved legacy fields.
     db.version = 3
     for _, key in ipairs({ "discoveries", "journal", "goals", "entryNotes", "bookmarks" }) do

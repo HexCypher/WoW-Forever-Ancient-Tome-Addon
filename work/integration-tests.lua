@@ -30,7 +30,7 @@ UnitClass=function()return "Mage"end
 UnitGroupRolesAssigned=function()return "DAMAGER"end
 UnitLevel=function()return 10 end
 C_EncounterJournal={GetDungeonEntrancesForMap=function()return{}end,GetEncountersOnMap=function()return{}end}
-load("Data/Live.lua");load("Data/Bridges.lua");load("Chapters/Catalog.lua");load("Presentation/Knowledge.lua");load("Core/Events.lua")
+load("Core/AreaPlanner.lua");load("Data/Live.lua");load("Data/Bridges.lua");load("Chapters/Catalog.lua");load("Presentation/Knowledge.lua");load("Presentation/AccountNotes.lua");load("Core/Events.lua")
 T.Registry:Initialize();T:CollectInitial()
 check(T.Live.equipment[1].id==900005,"equipment snapshot")
 check(T.Live.quests[900001].title=="Fixture live quest","quest snapshot")
@@ -43,7 +43,7 @@ check(not T.Bridges:Waypoint(T.db.discoveries[key].locations[1],"Fixture"),"wayp
 InCombatLockdown=function()return false end
 T:OpenKnowledge({mode="index"})
 check(T.knowledgeMode and T.knowledge.shown and not T.pages.shown,"book overlay preserves artwork")
-check(#T.Registry.chapterOrder==9,"all nine registered chapters")
+check(#T.Registry.chapterOrder==10,"all ten registered chapters")
 for _,id in ipairs(T.Registry.chapterOrder)do
  T.Logic:Navigate({mode="chapter",chapter=id});check(#T.knowledgePages>0,"chapter "..id)
 end

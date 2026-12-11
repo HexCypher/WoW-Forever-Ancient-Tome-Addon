@@ -23,7 +23,7 @@ load("Core/Compat.lua");load("Core/Persistence.lua");load("Core/Diagnostics.lua"
 T.Persistence:Initialize({});T.Diagnostics:Initialize()
 check(T.db.notes.left=="a new note" and T.db.version==3,"legacy notes survive migration")
 check(T.db.bookmark==4,"legacy bookmark survives migration")
-check(T.account.version==1,"account schema")
+check(T.account.version==2,"account schema")
 check(not T.Compat:IsSafe(secret),"secret rejected")
 check(not T.Compat:IsSafe({a={b=secret}}),"nested secret rejected")
 SecretProbe=function()return secret,"public"end
@@ -54,7 +54,7 @@ local q=T.Registry:Get("quest:900001")
 check(q.title=="Fixture quest" and q.provenance=="static","quest entity normalized")
 local function edge(e,key,relation)for _,r in ipairs(e.relations)do if r.key==key and (not relation or r.relation==relation)then return true end end end
 check(edge(q,"npc:900003","Begins with"),"quest to giver")
-check(edge(q,"quest:900002","Requires all"),"prerequisite relationship")
+check(edge(q,"quest:900002","Requires all (completed)"),"prerequisite relationship")
 check(edge(q,"quest:900007","Superseded by"),"scalar nextQuestInChain uses actual semantics")
 check(edge(q,"item:900005","Needed item"),"quest objective item")
 local n=T.Registry:Get("npc:900003")

@@ -13,7 +13,8 @@
    links, paginates and manages history; Modules supply chapter-specific readers.
 5. **Persistence** — Core/Persistence.lua migrates the original character DB in
    place and adds bounded discoveries, notes and goals. Account settings and
-   diagnostics live in AncientTomeAccount. Static databases are never saved twice.
+   diagnostics and the two shared notebook leaves live in AncientTomeAccount.
+   Static databases are never saved twice.
 
 Compatibility access is centralized. Secret values are discarded before testing,
 formatting, indexing or persisting. Combat pauses live collection and incremental

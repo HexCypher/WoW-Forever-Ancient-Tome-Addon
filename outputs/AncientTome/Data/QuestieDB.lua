@@ -3,7 +3,7 @@ local Q = { id = "questiedb", title = "QuestieDB Forever", provenance = "static"
     kinds = { quest = true, npc = true, item = true, object = true, area = true, dungeon = true } }
 T.QuestieProvider = Q
 local names = { quest = "Quest", npc = "Npc", item = "Item", object = "Object" }
-local areaMaps, areas, dungeons
+local areaMaps, areas, dungeons, parents
 
 function Q.ready()
     local lib = _G.LibQuestieDB
@@ -20,7 +20,7 @@ local function get(kind, id, field) return api(kind).Get(id, field) end
 
 local function support()
     if areas then return end
-    areas, areaMaps, dungeons = {}, {}, {}
+    areas, areaMaps, dungeons, parents = {}, {}, {}, {}
     local zone = LibQuestieDB.Support and LibQuestieDB.Support.Get("ZoneDB")
     if not zone then return end
     -- Parse only numeric table entries from the documented data strings; never execute source.
@@ -40,6 +40,38 @@ local function support()
     if type(raw) == "table" then
         for id, row in pairs(raw) do if type(id) == "number" and type(row) == "table" then dungeons[id] = row end end
     end
+    for _, key in ipairs({"subZoneToParentZone", "subZoneToParentZoneOverride"}) do
+        local value = private[key]
+        if type(value) == "string" then
+            for child, parent in value:gmatch("%[(%d+)%]%s*=%s*(%d+)") do parents[tonumber(child)] = tonumber(parent) end
+        elseif type(value) == "table" then
+            for child, parent in pairs(value) do
+                if type(child) == "number" and type(parent) == "number" then parents[child] = parent end
+            end
+        end
+    end
+end
+
+-- Public provider access only; the planner does not copy or persist a second quest database.
+function Q.Read(kind, id, field)
+    local source = api(kind)
+    if source and type(id) == "number" and source.Exists(id) then return source.Get(id, field) end
+end
+
+function Q.AreaGroup(id)
+    support()
+    local set = {[id] = true}
+    local dungeon = dungeons[id]
+    for _, alias in ipairs(dungeon and dungeon[2] or {}) do set[alias] = true end
+    -- Follow descendants, never a dungeon's outdoor entrance region. Bound malformed cycles.
+    for _ = 1, 16 do
+        local changed = false
+        for child, parent in pairs(parents) do
+            if set[parent] and not set[child] and not dungeons[child] then set[child] = true; changed = true end
+        end
+        if not changed then break end
+    end
+    return set
 end
 
 function Q.MapForArea(area)
@@ -121,8 +153,13 @@ function Q.get(kind, id)
             local groups = get(kind,id,pair[1]) or {}
             links(e,pair[2],"npc",groups[1]);links(e,pair[2],"object",groups[2]);links(e,pair[2],"item",groups[3])
         end
-        links(e,"Requires all", "quest",get(kind,id,"preQuestGroup"))
-        links(e,"Requires one", "quest",get(kind,id,"preQuestSingle"))
+        for _, pair in ipairs({{"preQuestGroup","Requires all"},{"preQuestSingle","Requires one"}}) do
+            for _, prerequisite in ipairs(get(kind,id,pair[1]) or {}) do
+                if type(prerequisite)=="number" and prerequisite~=0 then
+                    T.Registry:Link(e,pair[2].." (completed)","quest",math.abs(prerequisite))
+                end
+            end
+        end
         links(e,"Leads to", "quest",get(kind,id,"childQuests"))
         local supersedes = get(kind,id,"nextQuestInChain")
         if supersedes and supersedes > 0 then T.Registry:Link(e,"Superseded by","quest",supersedes) end

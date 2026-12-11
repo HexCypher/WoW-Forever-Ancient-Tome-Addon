@@ -7,7 +7,7 @@ const files=toc.split(/\r?\n/).filter(s=>s&&!s.startsWith('#'));
 for(const file of files){const p=path.join(root,file);assert(fs.existsSync(p),file);if(file.endsWith('.lua'))lua.parse(fs.readFileSync(p,'utf8'),{luaVersion:'5.1'});}
 assert(toc.includes('Interface: 16001'));
 console.log(`PASS: ${files.length} manifest files exist; Lua sources parse as 5.1.`);
-const result=spawnSync(process.execPath,[path.join(modules,'fengari-node-cli/src/lua-cli.js'),'work/launcher-tooltip-tests.lua'],{encoding:'utf8'});
-process.stdout.write(result.stdout);process.stderr.write(result.stderr);assert.equal(result.status,0);assert.match(result.stdout,/LAUNCHER AND TOOLTIP PASSED/);
+const result=spawnSync(process.execPath,[path.join(modules,'fengari-node-cli/src/lua-cli.js'),'work/account-area-tests.lua'],{encoding:'utf8'});
+process.stdout.write(result.stdout);process.stderr.write(result.stderr);assert.equal(result.status,0);assert.match(result.stdout,/ACCOUNT AND AREA PASSED/);
 for(const [name,w,h]of[['OpenBook',2048,1024],['Cover',1024,1024]]){const b=fs.readFileSync(root+'/Media/'+name+'.tga');assert.equal(b.length,18+w*h*4);assert.equal(b[2],2);assert.equal(b[16],32);}
 console.log('PASS: original illustrated textures intact. No live-client compatibility inferred.');

@@ -10,6 +10,7 @@ local chapters = {
  {id="economy",title="Economy",tab="Coin",kind="item",intro="Vendor values and Auctionator's last known prices appear on the same item leaves used throughout the tome.",limit="Auctionator's Forever build is optional. Cached prices may be stale; unknown costs never count as zero."},
  {id="journal",title="Character Journal",tab="Journal",kind="character",intro="Equipment, discoveries, completed quests, witnessed encounters and achievements recorded since this tome was installed.",limit="A personal record, not a reconstruction of your entire character history."},
  {id="party",title="Party Compendium",tab="Company",kind="party",intro="Your current company and a local list of linked objectives to pursue together.",limit="Only public names, classes and assigned roles are read. Remote progression and complementary ability checks are not available; nothing is broadcast."},
+ {id="accountnotes",title="Account Ledger",tab="Shared",intro="Shared handwritten notes for every character on this account. Keep shopping lists, material requests and plans together.",limit="Saved locally for this WoW account."},
 }
 for _, chapter in ipairs(chapters) do
     R:RegisterModule({id=chapter.id})

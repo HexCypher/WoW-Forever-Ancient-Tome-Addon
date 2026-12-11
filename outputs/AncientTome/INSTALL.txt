@@ -1,4 +1,4 @@
-ANCIENT TOME 0.3.0 — THE WAYFARER'S GRIMOIRE
+ANCIENT TOME 0.4.0 — THE WAYFARER'S GRIMOIRE
 World of Warcraft: Forever | Interface 16001
 
 INSTALL
@@ -28,6 +28,8 @@ COMMANDS
 /tome chapter quests            Open a chapter
 /tome guide                    Original guide
 /tome notes                    Original writable leaves
+/tome account                  Account-wide shared notes (also /tome shared)
+/tome area Ragefire Chasm       Find a destination's quests (RFC also works)
 /tome marks                    Bookmarked knowledge entries
 /tome filter kind=quest min=10 max=20 status=active source=static
 /tome annotate <text>           Save up to 650 characters on the current entry
@@ -43,7 +45,7 @@ COMMANDS
 /tome reset                     Centre the book, preserving your notes
 /tome help                      Command summary
 Chapter IDs: bestiary, armory, quests, atlas, professions, expeditions, economy,
-journal, party. The separate reference module controls QuestieDB access.
+journal, party, accountnotes. The separate reference module controls QuestieDB access.
 
 SOURCES AND PRIVACY
 Static = QuestieDB's Forever reference. Live = current public client information.
@@ -60,7 +62,9 @@ movement, crafting, trading, combat, quest acceptance or turn-ins.
 SAVED DATA
 Existing character notes, bookmark, spread, scale, sound and position migrate in
 place. Character discoveries, history position, marginalia, goals and bookmarks
-use AncientTomeDB. Module switches and diagnostics use AncientTomeAccount.
+use AncientTomeDB. Module switches, diagnostics and the new shared notes use
+AncientTomeAccount. Shared notes are local to this installation and WoW account,
+including its characters on other realms; they do not sync across computers.
 WoW writes data on normal logout or /reload. No saved-variable files are replaced
 by installation. Discoveries are capped at 1500, journal entries at 200, and
 entity bookmarks at 100. Disabled chapters stop collection; existing records
@@ -68,7 +72,7 @@ remain available to cross-references from other chapters.
 
 VALIDATION
 Run node work/validate-compendium.cjs from the development checkout. This checks
-Lua 5.1 parsing, the TOC, original art and 165 simulated behavior assertions.
+Lua 5.1 parsing, the TOC, original art and 212 simulated behavior assertions.
 It does not establish compatibility. See docs/CLIENT-ACCEPTANCE.md for the actual
 client observations and docs/DEVELOPMENT.md for implemented scope and remaining
 work. Diagnostic runtime reports record the real build, interface and Lua version.
@@ -103,3 +107,29 @@ Re-hover after changing options. Annotations skip combat and restricted values.
 The bundled crafting reference covers 588 materials from a pinned Forever source;
 it is not exhaustive and may lag newer recipes. Full source/license details are
 in docs/SOURCES.md and THIRD_PARTY.txt.
+
+SHARED NOTES AND AREA PLANNING (0.4.0)
+Click Shared on the right edge of the compendium, or use /tome account. Both
+parchment leaves are editable and scrollable, with 8000 characters per leaf.
+For example, keep one character's material requests on each line. Text saves
+as you type and WoW writes it to disk on normal logout or /reload. Log into
+another character on this account and open Shared to read the same notes.
+The original /tome notes leaves and entry marginalia remain per character.
+
+Choose Area quest planner in Quests, Atlas or Delves. Enter Ragefire Chasm,
+RFC, another dungeon, or a zone name at the top and select the destination.
+Area and dungeon entries also link directly to their quest plans. The plan
+lists pickup names/regions, minimum levels, current-character progress, and
+earlier prerequisite steps, including those picked up outside the destination.
+Click any quest to browse its objectives, givers, prerequisite links and rewards.
+Progress filter cycles All quests -> Outstanding -> Active -> Completed.
+ALL and ONE distinguish mandatory groups from alternative prerequisite branches;
+parent quests that must stay active are labeled separately. Earlier steps include
+all branches, not an assertion that every listed quest must be completed.
+
+QuestieDB Forever supplies the reference. Plans include all races/classes and
+are not a full eligibility check (reputation, professions, events and other
+restrictions can apply). No matching record does not prove there are no quests.
+Repeatable quests can remain useful after completion; use All quests to see them.
+The installed baked reference yielded six RFC quests and two earlier Hidden
+Enemies steps in the offline check. Live source corrections may change results.

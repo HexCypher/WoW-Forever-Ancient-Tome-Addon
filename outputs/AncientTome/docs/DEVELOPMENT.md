@@ -69,7 +69,7 @@ waypoint and profession capabilities can be queried through the registry.
 
 Remaining debt: live measurement of index latency and memory; finer provider
 schema and capability coverage; localization; robust newest-discovery retention
-when many recipes share a timestamp; filters for negative prerequisite semantics;
+when many recipes share a timestamp; complete quest eligibility evaluation;
 optional-provider live acceptance; automated generation of a new offline preview.
 
 ## 0.3.0 — floating launcher, options, and item-use annotations
@@ -103,3 +103,46 @@ Profession names in the compact static reference are English. The tooltip is
 intentionally a shortlist (up to four professions, plus a remaining count).
 Annotation toggles take effect on the next tooltip rebuild/re-hover. The launcher
 retains the book's cover-first toggle behavior. No new third-party addon required.
+
+## 0.4.0 — account ledger and destination quest planner
+
+Implemented 2026-12-11:
+- Shared chapter / `/tome account` / `/tome shared`: two scrollable parchment
+  editors with 8000 characters each. Autosave into `AncientTomeAccount.notes`;
+  account schema 2 preserves existing settings, character notes and marginalia.
+  Focus is released when navigating, closing the cover or hiding the book.
+- `/tome area <name>` and planner links in Quests, Atlas, Delves and area/dungeon
+  entries. Destination-name, area-ID and initialism lookup; explicit RFC alias.
+- Destination membership uses positive zone tags, dungeon alternate IDs,
+  subzones, objective NPC/object spawns, class-12 quest-item sources and event
+  coordinates. Dungeon entrance regions and generic crafting materials alone
+  do not qualify. Instance coordinate sentinels still count as membership.
+- Lists pickup names/regions, level requirements, current-character quest flags,
+  and clickable quest detail pages. ALL / ONE prerequisite groups and active
+  parent quests stay distinct. Signed ALL references require exact completion;
+  positive ALL references also accept completed exclusive alternatives.
+- Recursive earlier steps are deduplicated with cycle protection. Plans include
+  every recorded faction/class branch; no full eligibility solver is claimed.
+  All / Outstanding / Active / Completed filters apply to both lists. Visible
+  progress refreshes on quest events outside combat or by explicit refresh.
+- Scans yield every 20 quests, cancel on navigation/close, pause in combat and
+  resume from the existing event. Limits: 600 destination results and 600 queued
+  prerequisite IDs, with an explicit incomplete-list message. Only the current
+  plan lives in memory; provider data is not copied to SavedVariables.
+
+Validation: `node work/validate-compendium.cjs` passes 212 simulated assertions
+(41 original, 44 core, 34 integration, 47 launcher/tooltip, 46 shared/planner),
+21 Lua files parse as 5.1 and 22 manifest files exist; original art remains intact.
+`node work/verify-area-data.cjs` independently reads the installed QuestieDB
+1.1.11 Forever baked metadata and executes the actual planner: 6106 quests in
+306 batches, six RFC quests (5722, 5723, 5724, 5725, 5728, 5761) and two earlier
+Hidden Enemies steps (5726, 5727). It does not execute client dynamic corrections
+or establish live compatibility. The checker reads data in place and distributes
+none of it. User elected to perform the in-game check manually.
+
+Limits: no account-wide automatic quest completion tracking, no cross-computer
+note synchronization or simultaneous-client merge; normal WoW logout/reload
+flushes shared notes to disk. Known quest references can still lag server changes.
+Repeatable quest usefulness is not inferred from a completion flag. Missing
+source records, hidden/event restrictions and generic material turn-ins may
+require additional checking in game.

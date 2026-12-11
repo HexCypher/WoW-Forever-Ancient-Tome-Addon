@@ -43,6 +43,11 @@ end
 function T:EntityRows(entity, rows, route)
     row(rows,"Source",(entity.provenance or "unknown").." / "..(entity.source or "Unknown"))
     row(rows,"Reference",entity.key)
+    if (entity.kind=="area" or entity.kind=="dungeon") and self.AreaPlanner then
+        row(rows,"Plan this destination","Gather quests and earlier chain steps for this area",nil,function()
+            L:Navigate({mode="areaquests",area=entity.id,title=entity.title})
+        end)
+    end
     if entity.kind=="quest" then row(rows,"Your progress (live)",L:QuestStatus(entity.id)) end
     for _,fact in ipairs(entity.facts or {})do if fact[2]~=nil then row(rows,fact[1],fact[2])end end
     if entity.kind=="item" then
@@ -103,6 +108,8 @@ function T:KnowledgeRows(route)
     local rows,title={},"The Compendium"
     if route.mode=="options" then
         return {},"Tome Options"
+    elseif (route.mode=="areas" or route.mode=="areaquests") and self.AreaPlanner then
+        return self.AreaPlanner:Rows(route,row)
     elseif route.mode=="page" then
         local page=R.pages[route.page]
         if page and R:Enabled(page.module)then
@@ -124,7 +131,11 @@ function T:KnowledgeRows(route)
         if not ch then return {{title="Unknown chapter",body="Return to the index."}},title end
         title=ch.title
         if not R:Enabled(ch.id)then row(rows,"Sealed chapter","Enable this chapter in the scribe's ledger.");return rows,title end
+        if ch.id=="accountnotes" then return {},title end
         row(rows,"Within these leaves",ch.intro)
+        if ch.id=="quests" or ch.id=="atlas" or ch.id=="expeditions" then
+            row(rows,"Area quest planner","Gather a zone or dungeon's quests, pickup locations and prerequisite chains",nil,function()L:Navigate({mode="areas"})end)
+        end
         row(rows,"Browse the index","Find "..ch.title:lower().." entries",nil,function()search(ch.kind)end)
         if ch.id=="quests"then
             row(rows,"Current obligations","Your active quests",nil,function()search("quest","",{status="active"})end)
@@ -223,10 +234,11 @@ function T:CreateKnowledge()
     k.search:SetScript("OnEscapePressed",function(b)b:ClearFocus()end)
     local function submit()
         local query=k.search:GetText();k.search:ClearFocus()
-        search(k.filterKind,query,{provenance=k.filterSource,status=k.filterStatus})
+        if L.current.mode=="areas" or L.current.mode=="areaquests" then L:Navigate({mode="areas",query=query})
+        else search(k.filterKind,query,{provenance=k.filterSource,status=k.filterStatus}) end
     end
     k.search:SetScript("OnEnterPressed",submit)
-    button(k,"Seek name >",355,120,100,submit,muted)
+    k.seek=button(k,"Seek name >",355,120,100,submit,muted)
     local function cycle(values,current)for i,v in ipairs(values)do if v==current then return values[i+1]end end;return values[1]end
     k.kind=button(k,"Any kind",570,120,98,function()
         k.filterKind=cycle({"quest","npc","item","area","recipe","dungeon","map","poi","journalboss","achievement"},k.filterKind)
@@ -268,11 +280,14 @@ function T:CreateKnowledge()
     end)end
     local onHide=self.frame:GetScript("OnHide")
     self.frame:SetScript("OnHide",function(...)
-        L:Cancel();self.relatedLoading=false;self.searchRoute=nil;k.search:ClearFocus()
+        L:Cancel();self.relatedLoading=false;self.searchRoute=nil;self.planRoute=nil;k.search:ClearFocus()
+        if self.CloseAccountNotes then self:CloseAccountNotes()end
         if onHide then onHide(...)end
     end)
     self.open:SetScript("OnMouseWheel",function(_,delta)
-        if self.knowledgeMode then self:KnowledgeTurn(delta<0 and 1 or -1)
+        if self.knowledgeMode then
+            if self.accountNotes and self.accountNotes:IsShown() then return end
+            self:KnowledgeTurn(delta<0 and 1 or -1)
         elseif not self.left.note:HasFocus()and not self.right.note:HasFocus()then self:GoTo(self.db.spread+(delta<0 and 1 or -1))end
     end)
 end
@@ -282,7 +297,14 @@ function T:RenderKnowledge(refresh)
     local k,route=self.knowledge,L.current
     if self.visibleRoute~=route then
         self.visibleRoute=route;self.leaf=1;self.relatedKey=nil;self.relatedLoading=false;k.notice:SetText("")
+        self.planRoute=nil
+        if self.CloseAccountNotes then self:CloseAccountNotes()end
     end
+    local areaMode=route.mode=="areas" or route.mode=="areaquests"
+    local shared=route.mode=="chapter" and route.chapter=="accountnotes" and R:Enabled("accountnotes")
+    k.seek.caption:SetText(areaMode and "Seek area >" or "Seek name >")
+    k.kind:SetShown(not areaMode and not shared);k.source:SetShown(not areaMode and not shared);k.status:SetShown(not areaMode and not shared)
+    k.search:SetShown(not shared);k.seek:SetShown(not shared)
     k.search:SetText(route.query or "")
     k.filterKind,k.filterSource,k.filterStatus=route.kind,route.provenance,route.status
     k.kind.caption:SetText(route.kind or "Any kind");k.source.caption:SetText(route.provenance or "Any source")
@@ -333,6 +355,8 @@ function T:RenderKnowledge(refresh)
         self:CreateOptions();self.options:Show();self:SyncOptions()
         k.leaves[2].title:SetText("Item Annotations")
     elseif self.options then self.options:Hide()end
+    if shared and self.SyncAccountNotes then self:SyncAccountNotes()
+    elseif self.CloseAccountNotes then self:CloseAccountNotes()end
 end
 
 function T:KnowledgeTurn(direction)
@@ -340,12 +364,20 @@ function T:KnowledgeTurn(direction)
     self.leaf=math.max(1,math.min(maximum,(self.leaf or 1)+direction));self:Play("turn");self:RenderKnowledge(true)
 end
 
-local originalRender,originalOpen,originalGo=T.Render,T.OpenBook,T.GoTo
+local originalRender,originalOpen,originalGo,originalCover=T.Render,T.OpenBook,T.GoTo,T.ShowCover
+function T:ShowCover()
+    L:Cancel();self.planRoute=nil;self.searchRoute=nil;self.relatedLoading=false
+    if self.CloseAccountNotes then self:CloseAccountNotes()end
+    if self.knowledge then self.knowledge.search:ClearFocus()end
+    originalCover(self)
+end
 function T:Render()
     if self.knowledgeMode and self.knowledge then self:RenderKnowledge(true)else originalRender(self)end
 end
 function T:ShowFieldGuide()
     L:Cancel();self:FinishTurn();self.knowledgeMode=false;self.db.knowledge.mode="guide"
+    self.planRoute=nil
+    if self.CloseAccountNotes then self:CloseAccountNotes()end
     if self.knowledge then self.knowledge:Hide();self.guideSwitch.caption:SetText("Compendium")end
     self.pages:Show();self.previous:Show();self.next:Show();for _,b in ipairs(self.tabs)do b:Show()end
     originalOpen(self)

@@ -84,3 +84,29 @@ uses this public post-hook, with safe ID access, bounded output, and duplicate
 line checks. C_Item.GetItemInfo's 11th return is per-item vendor sell value.
 Profession observation uses GetBaseProfessionInfo.professionName from the Forever
 TradeSkillUI API (documentation blob a1a31106a1d600addccfbd27a559b69a4777f2ef).
+
+## 0.4.0 area planner audit (2026-12-11)
+
+The requested comparison addon is [OneForAll Forever](https://www.curseforge.com/wow/addons/oneforall-forever).
+It was reviewed for feature context only. No OneForAll code, UI, or database was
+imported; it is not a dependency. The new planner is original Ancient Tome code
+reading the existing optional QuestieDB 1.1.11 Forever public contract.
+
+QuestieDB public fields used: Quest zoneOrSort, objectives, triggerEnd,
+startedBy, preQuestGroup, preQuestSingle, parentQuest, exclusiveTo, requiredLevel,
+questLevel, requiredRaces and requiredClasses; NPC/Object spawns; Item class,
+npcDrops and objectDrops. ZoneDB support supplies dungeons and area/subzone
+mapping tables. Numeric mapping strings are parsed as data, never executed.
+
+[Questie's prerequisite reader](https://github.com/Questie/Questie/blob/master/Database/QuestieDB.lua)
+was checked to verify signed ALL semantics: a negative entry requires that exact
+quest complete, while a positive ALL entry may be fulfilled by a completed
+exclusive alternative. Negative does not mean active. ONE lists require any
+one completion; the separate parentQuest field expresses an active parent.
+Only the semantics were referenced; no implementation was copied.
+
+`work/verify-area-data.cjs` reads the locally installed baked metadata without
+copying the database into this distribution. It executes the planner against
+6106 stored quests: RFC quests 5722, 5723, 5724, 5725, 5728 and 5761; prerequisite
+steps 5726 and 5727. This check excludes client dynamic corrections and is not
+a claim of exhaustive current server coverage or live compatibility.

@@ -43,7 +43,7 @@ end
 
 function D:Report()
     self:SnapshotErrors()
-    local lines = { "Ancient Tome 0.3.0", "Client: " .. T.Compat:Plain(self.session.version)
+    local lines = { "Ancient Tome 0.4.0", "Client: " .. T.Compat:Plain(self.session.version)
         .. " / interface " .. T.Compat:Plain(self.session.interface) .. " / " .. T.Compat:Plain(_VERSION),
         "Compatibility: pending until each feature is exercised in this client." }
     for _, id in ipairs(T.Registry.moduleOrder) do

@@ -52,11 +52,16 @@ function T:HandleCompendiumEvent(event,...)
     elseif event=="ITEM_DATA_LOAD_RESULT"then live.items[first]=nil;R:Invalidate()
     elseif event=="ADDON_LOADED"and (first=="QuestieDB"or first=="Auctionator"or first=="TomTom")then R:Invalidate()
     elseif event=="PLAYER_LOGOUT"then self.Diagnostics:SnapshotErrors()end
+    if (event=="QUEST_LOG_UPDATE" or event=="QUEST_TURNED_IN" or event=="PLAYER_REGEN_ENABLED")
+        and self.Logic.current.mode=="areaquests" and self.areaPlan and self.knowledgeMode
+        and self.frame and self.frame:IsShown() and not C:InCombat() then self:RenderKnowledge(true)end
 end
 
 function T:CompendiumCommand(command,value)
     local route
     if command=="options" or command=="config" then route={mode="options"}
+    elseif command=="account" or command=="shared" then route={mode="chapter",chapter="accountnotes"}
+    elseif command=="area" then route={mode="areas",query=value}
     elseif command=="icon"and value=="reset"then self.Launcher:Reset();self:SyncOptions();return true
     elseif command=="index"then route={mode="index"}
     elseif command=="search"then route={mode="search",query=value}
@@ -97,6 +102,7 @@ function T:CompendiumCommand(command,value)
     elseif command=="help"then
         message("Left-click the floating tome to open it; right-click for options. /tome options; /tome icon reset restores a hidden icon.")
         message("Compendium: /tome index, search <name>, entry <kind:id>, chapter <id>, guide, marks, modules, diagnostics, report.")
+        message("/tome account opens shared notes. /tome area <zone or dungeon> gathers destination quests and prerequisite chains.")
         message("/tome filter kind=quest min=10 max=20 status=active source=static; /tome place <name>; /tome annotate <text>; /tome capture.")
         return false
     else return false end
