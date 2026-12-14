@@ -15,17 +15,75 @@ function A:Key(value)
     return string.format("%d:%d:%d:%d",key.itemID,key.itemLevel,key.itemSuffix,key.battlePetSpeciesID),key
 end
 
+-- Forever can return empty strings for both realm names and zero for GetRealmID.
+-- UnitFullName's second result can be a surname, so it cannot identify a market.
+local function nonblank(api)
+    if not C:Has(api) then return end
+    local value=C:Call(api)
+    if type(value)=="string" then return value:match("^%s*(%S.-)%s*$") end
+end
+
+local regions={[1]="US",[2]="KR",[3]="EU",[4]="TW",[5]="CN"}
+local function regionName()
+    local name=nonblank("GetCurrentRegionName")
+    if name then return name:upper() end
+    if C:Has("GetCurrentRegion") then
+        local id=C:Call("GetCurrentRegion")
+        if integer(id,1,1000) then return regions[id] or ("Region "..id) end
+    end
+end
+
+local function ruleset()
+    local rules=Enum and Enum.GameRule
+    if not rules or not C:Has("C_GameRules.IsGameRuleActive") then return end
+    local function active(rule)
+        if C:IsSafe(rule) and type(rule)=="number" then return C:Call("C_GameRules.IsGameRuleActive",rule) end
+    end
+    local hardcore=active(rules.HardcoreRuleset)
+    if hardcore==nil and C:Has("C_GameRules.IsHardcoreActive") then hardcore=C:Call("C_GameRules.IsHardcoreActive") end
+    if hardcore==true then return "Hardcore" end
+    local pvp,rp=active(rules.PvPRuleset),active(rules.RPRuleset)
+    -- A missing or restricted answer must never silently assign prices to PvE.
+    if hardcore~=false or type(pvp)~="boolean" or type(rp)~="boolean" then return end
+    if rp then return pvp and "RP-PvP" or "RP" end
+    return pvp and "PvP" or "PvE"
+end
+
+local privatePrefix="This character only / "
+function A:IsPrivate(market)
+    return type(market)=="string" and market:sub(1,#privatePrefix)==privatePrefix
+end
+
 function A:Market()
-    local realm=C:Call("GetNormalizedRealmName")
-    if type(realm)~="string" or realm=="" then realm=C:Call("GetRealmName") end
     local faction=C:Call("UnitFactionGroup","player")
-    if type(realm)~="string" or realm=="" or (faction~="Alliance" and faction~="Horde" and faction~="Neutral") then return end
-    return realm.." / "..faction
+    if faction~="Alliance" and faction~="Horde" and faction~="Neutral" then return end
+    local realm=nonblank("GetNormalizedRealmName") or nonblank("GetRealmName")
+    if realm then return realm.." / "..faction end
+    local region,mode=regionName(),ruleset()
+    if region and mode then return region.." / "..mode.." / "..faction end
+    -- Unidentified markets live in SavedVariablesPerCharacter, never a shared
+    -- "unknown" market that could mix unrelated characters' price observations.
+    return privatePrefix..faction
+end
+
+function A:MarketList()
+    local current=self:Market()
+    local names={}
+    for name in pairs(T.account.auctions.markets)do names[#names+1]=name end
+    for name in pairs(T.db.privateAuctionMarkets or {})do names[#names+1]=name end
+    if current and not self:Store(current) then names[#names+1]=current end
+    table.sort(names)
+    return names,current
+end
+
+local function marketStorage(market)
+    if A:IsPrivate(market) then return T.db.privateAuctionMarkets end
+    return T.account.auctions.markets
 end
 
 function A:Store(market,create)
-    local markets=T.account.auctions.markets
     if not market then return end
+    local markets=marketStorage(market)
     local shelf=markets[market]
     if type(shelf)~="table" and create then
         if count(markets)>=self.maxMarkets then return end
@@ -131,9 +189,10 @@ function A:Start()
     if C:Call("C_AuctionHouse.HasFavorites")~=true then return fail("Star items in the Auction House favorites list first.")end
     if self.browsePending then return fail("An Auction House search is still arriving. Wait, or close and reopen the Auction House.")end
     local market=self:Market();local now=C:Now()
-    if not market or now<=0 then return fail("The current realm, faction or server time is unavailable.")end
+    if not market then return fail("Your faction is unavailable. Reopen the Auction House after your character finishes loading.")end
+    if not integer(now,1,9007199254740991) then return fail("Server time is unavailable. Try the scan again shortly.")end
     if self.lastStart and now-self.lastStart<self.cooldown then return fail("Wait 15 seconds between favorites scans.")end
-    if not self:Store(market) and count(T.account.auctions.markets)>=self.maxMarkets then
+    if not self:Store(market) and count(marketStorage(market))>=self.maxMarkets then
         return fail("History storage is full. Forget unused item histories in an old market to free it.")
     end
     self.lastStart=now
@@ -290,5 +349,8 @@ end
 
 function A:Forget(market,id)
     local shelf=self:Store(market)
-    if shelf then shelf.items[id]=nil;if not next(shelf.items)then T.account.auctions.markets[market]=nil end end
+    if shelf then
+        shelf.items[id]=nil
+        if not next(shelf.items)then marketStorage(market)[market]=nil end
+    end
 end

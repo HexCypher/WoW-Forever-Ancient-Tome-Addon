@@ -1,4 +1,4 @@
-ANCIENT TOME 0.5.0 — THE WAYFARER'S GRIMOIRE
+ANCIENT TOME 0.5.1 — THE WAYFARER'S GRIMOIRE
 World of Warcraft: Forever | Interface 16001
 
 INSTALL
@@ -64,9 +64,9 @@ SAVED DATA
 Existing character notes, bookmark, spread, scale, sound and position migrate in
 place. Character discoveries, history position, marginalia, goals and bookmarks
 use AncientTomeDB. Module switches, diagnostics and the new shared notes use
-AncientTomeAccount. Auction price history also uses that account-wide variable.
-Shared notes and histories are local to this installation and WoW account,
-including its characters on other realms; they do not sync across computers.
+AncientTomeAccount. Shared auction histories also use that account-wide variable.
+Observations marked This character only are saved in AncientTomeDB. Saved data
+stays on this installation.
 WoW writes data on normal logout or /reload. No saved-variable files are replaced
 by installation. Discoveries are capped at 1500, journal entries at 200, and
 entity bookmarks at 100. Disabled chapters stop collection; existing records
@@ -74,7 +74,7 @@ remain available to cross-references from other chapters.
 
 VALIDATION
 Run node work/validate-compendium.cjs from the development checkout. This checks
-Lua 5.1 parsing, the TOC, original art and 291 simulated behavior assertions.
+Lua 5.1 parsing, the TOC, original art and 317 simulated behavior assertions.
 It does not establish compatibility. See docs/CLIENT-ACCEPTANCE.md for the actual
 client observations and docs/DEVELOPMENT.md for implemented scope and remaining
 work. Diagnostic runtime reports record the real build, interface and Lua version.
@@ -136,7 +136,7 @@ Repeatable quests can remain useful after completion; use All quests to see them
 The installed baked reference yielded six RFC quests and two earlier Hidden
 Enemies steps in the offline check. Live source corrections may change results.
 
-AUCTION HOUSE FAVORITES AND PRICE HISTORY (0.5.0)
+AUCTION HOUSE FAVORITES AND PRICE HISTORY (0.5.1)
 1. Star the items you want to follow in the native Auction House favorites list.
 2. Keep the Auction House open, then open Coin -> Favorites & price history,
    or use /tome auctions.
@@ -151,8 +151,11 @@ The recorded price is exactly the minimum shown in the native favorites list;
 it is not a completed-sale price, guaranteed purchase quote or Auctionator cache.
 No listings and unavailable prices are recorded as gaps, never zero prices.
 Item level, suffix and battle pet species variants keep separate histories.
-Histories are shared across this account and separated by realm/faction. Click
-Market to browse another stored market; new scans always use your current market.
+When Forever hides the realm name, the ledger groups prices by region, ruleset
+and player faction. If the region or ruleset is also unavailable, scanning still
+works and the ledger saves those prices under This character only. Click Market
+to browse earlier histories, including named realms. New scans always use the
+current market. Scanning requires a readable player faction and server clock.
 Different characters may have different favorites; previously scanned items stay
 in the ledger even if they are later removed from the native favorites list.
 

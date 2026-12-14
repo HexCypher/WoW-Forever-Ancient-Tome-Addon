@@ -36,6 +36,8 @@ are created only from an explicit click. No remote telemetry is sent.
 Data/AuctionHistory.lua owns the manually started favorites query and its own
 event/timer lifecycle, separate from cancellable compendium searches. Secure
 post-hooks detect competing native queries without replacing their functions.
-History commits only after the complete response, with typed variant keys and
-realm/faction partitions. Presentation/AuctionLedger.lua supplies book rows and
+History commits only after the complete response. Account histories use realm
+and faction when a realm is named, otherwise region, ruleset and faction.
+If neither identity is available, AncientTomeDB.privateAuctionMarkets keeps
+the character's scans separate. Presentation/AuctionLedger.lua supplies book rows and
 reused chart primitives. The Coin module's shutdown cancels its active scan.

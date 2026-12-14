@@ -132,3 +132,12 @@ was checked for separate initial and appended result batches.
 No Blizzard implementation or artwork is bundled. References are kept only in
 the ignored development reference folder. New scanning/history/chart code is
 original. No additional third-party database or dependency was introduced.
+
+## 0.5.1 market identity (2026-12-13)
+
+The [Forever API change notes](https://warcraft.wiki.gg/wiki/Patch_1.60.1/API_changes/notes)
+describe the removal of realm information. The scanner reads the public
+[game rules](https://warcraft.wiki.gg/wiki/API:C_GameRules.IsGameRuleActive)
+for PvP, RP and Hardcore, including the combination of RP and PvP. Missing
+rule answers leave the market unidentified. The scanner can then store prices
+on the current character without guessing a shared market.

@@ -16,11 +16,11 @@ function A:Rows(route,row)
     if not T.Registry:Enabled("economy") then
         row(rows,"Coin chapter disabled","Enable economy in the Ledger to use favorite price history.");return rows,"Auction Ledger"
     end
-    local markets={};for name in pairs(T.account.auctions.markets)do markets[#markets+1]=name end
-    local current=self:Market()
-    if current and not T.account.auctions.markets[current] then markets[#markets+1]=current end
-    table.sort(markets)
+    local markets,current=self:MarketList()
     local market=route.market or current or markets[1]
+    if route.mode=="auctions" and market~=current and not self:Store(market) then
+        market=current or markets[1]
+    end
     local shelf=self:Store(market)
     if route.mode=="auctionhistory" then
         local entry=shelf and shelf.items[route.auctionKey]
@@ -64,11 +64,13 @@ function A:Rows(route,row)
         end)
     end
     row(rows,"Scan status",self.status or "No scan this session. Prices accumulate when you scan; nothing runs while you are away.")
-    row(rows,"Market",(market or "Unknown realm / faction").." / click to change",nil,function()
+    row(rows,"Market",(market or "Waiting for your faction")..(#markets>1 and " / click to change" or ""),nil,#markets>1 and function()
         for i,name in ipairs(markets)do if name==market then route.market=markets[i+1] or markets[1];break end end
         T.leaf=1;T:RenderKnowledge(true)
-    end)
-    row(rows,"Last scan",stamp(shelf and shelf.lastScan).."\nShared across this account, separated by realm and faction. Older favorites stay in your records.")
+    end or nil)
+    local scope=self:IsPrivate(market) and "Market details are incomplete. This history stays on this character."
+        or "Characters in the same market share these prices. Older favorites stay in your records."
+    row(rows,"Last scan",stamp(shelf and shelf.lastScan).."\n"..scope)
     local entries={};local query=(route.query or ""):lower()
     for id,entry in pairs(shelf and shelf.items or {})do
         if type(entry)=="table" and type(entry.key)=="table" then

@@ -3,7 +3,7 @@
 An illustrated grimoire you can open and browse in game, with linked reference
 pages, personal notes, and a shared account ledger.
 
-Current version: **0.5.0**. Targets WoW Forever, interface **16001**.
+Version **0.5.1** targets WoW Forever, interface **16001**.
 
 ## Features
 
@@ -57,16 +57,17 @@ For prices, star items in the native Auction House, open **Coin → Favorites &
 price history**, and click **Scan favorites** while the Auction House is open.
 Each completed scan records the price displayed in the favorites list. Click an
 item for its dated observations, low/high/average and 7/30/90/180-day chart.
-History is shared across characters on this account, separated by realm and
-faction, and can be read away from the Auction House. Up to 240 observations per
-variant are kept within 180 days. Scans are manual; history starts with your
-first scan and is not a record of completed sales.
+You can read saved prices away from the Auction House. When Forever hides the
+realm name, characters in the same region, ruleset, and faction share a history.
+If the region or ruleset is unavailable too, the ledger saves those scans under
+**This character only**. Earlier histories remain available under **Market**.
+Each item variant keeps up to 240 observations from the last 180 days.
 
 See [installation and command details](outputs/AncientTome/INSTALL.txt),
 [development notes](outputs/AncientTome/docs/DEVELOPMENT.md), and
 [manual client checks](outputs/AncientTome/docs/CLIENT-ACCEPTANCE.md).
-The current build passed 291 simulated checks; the area planner also passed an offline RFC check against
-installed QuestieDB data; these do not replace in-game verification.
+The build passed 317 simulated checks, including a favorites scan with blank
+realm names. Live Auction House verification remains pending.
 
 ## Source and licensing
 

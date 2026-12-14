@@ -18,7 +18,7 @@ function P:Initialize(account)
     account.auctions.version = 1
     local db = T.db -- The original Initialize has already preserved legacy fields.
     db.version = 3
-    for _, key in ipairs({ "discoveries", "journal", "goals", "entryNotes", "bookmarks" }) do
+    for _, key in ipairs({ "discoveries", "journal", "goals", "entryNotes", "bookmarks", "privateAuctionMarkets" }) do
         if type(db[key]) ~= "table" then db[key] = {} end
     end
     db.knowledge = type(db.knowledge) == "table" and db.knowledge or {}

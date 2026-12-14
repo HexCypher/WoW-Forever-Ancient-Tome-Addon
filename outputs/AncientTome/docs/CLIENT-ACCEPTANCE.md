@@ -87,3 +87,12 @@ still awaiting these manual checks.
 
 Offline: 291 simulated assertions passed. Live scanning and UI validation remain
 pending; tests do not establish real-client compatibility or auction freshness.
+
+## 0.5.1 blank realm check
+
+After `/reload`, reopen the Auction House, use `/tome auctions`, and click
+**Scan favorites**. With blank realm names, confirm the ledger shows the region,
+ruleset, and faction or **This character only**. Check a price against the
+starred list and verify that its history survives a reload. Named markets should
+still be selectable under **Market**. The blank-realm scan passed in simulation.
+Live confirmation remains pending.

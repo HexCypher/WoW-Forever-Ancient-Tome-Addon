@@ -195,4 +195,94 @@ forget.action();check(shelf.items[key(100)]==keep,"forget requires a second expl
 rows=T:KnowledgeRows(route)
 for _,r in ipairs(rows)do if r.title=="Confirm: forget this item's history"then r.action()end end
 check(not shelf.items[key(100)] and favorite(row(100,1,1).itemKey),"forget deletes only history, not native favorite")
+
+-- Forever can hide all realm identifiers. Reproduce the failure at the same
+-- entry point as the Scan favorites button and run the complete event sequence.
+GetNormalizedRealmName=function()return "" end
+GetRealmName=function()return "" end
+GetRealmID=function()return 0 end
+GetCurrentRegionName=function()return "US" end
+GetCurrentRegion=function()return 1 end
+Enum=Enum or {}
+Enum.GameRule={PvPRuleset=213,RPRuleset=214,HardcoreRuleset=10}
+local pvp,rp,hardcore=false,false,false
+C_GameRules={IsGameRuleActive=function(rule)
+ if rule==213 then return pvp elseif rule==214 then return rp elseif rule==10 then return hardcore end
+end}
+now=now+20
+event("AUCTION_HOUSE_SHOW")
+T:CompendiumCommand("auctions","")
+local ledger=T:KnowledgeRows(T.Logic.current)
+ledger[1].action()
+check(A.active,"blank Forever realm names must not block Scan favorites")
+advance(.2)
+finish({row(801,202,9)})
+local usMarket=A:Market()
+check(usMarket=="US / PvE / Horde" and A:Store(usMarket).items[key(801)].samples[1].price==202,"blank-realm scan saves using region, ruleset and faction")
+check(A:Store(market)==shelf and not shelf.items[key(801)],"existing named markets remain intact and separate")
+local charOne=T.db
+T:Initialize({});T.Persistence:Initialize(savedAccount)
+check(A:Store(A:Market()).items[key(801)].samples[1].price==202,"alts in the same Forever market share history")
+pvp=true
+check(A:Market()=="US / PvP / Horde" and not A:Store(A:Market()),"PvP and PvE prices are independent")
+rp=true
+check(A:Market()=="US / RP-PvP / Horde","RP-PvP has a distinct market")
+pvp=false
+check(A:Market()=="US / RP / Horde","roleplay is a separate market")
+hardcore=true
+check(A:Market()=="US / Hardcore / Horde","Hardcore is isolated from the other rulesets")
+rp=false;hardcore=false
+GetCurrentRegionName=function()return "EU" end
+check(A:Market()=="EU / PvE / Horde" and not A:Store(A:Market()),"different regions keep separate Forever prices")
+GetCurrentRegionName=function()return "" end
+check(A:Market()==usMarket,"numeric region fallback keeps US prices together")
+UnitFactionGroup=function()return "Alliance"end
+check(A:Market()=="US / PvE / Alliance","blank-realm fallback keeps factions separate")
+UnitFactionGroup=function()return "Horde"end
+begin();pvp=true;finish({row(801,1,2)})
+check(not A.active and A:Store(usMarket).items[key(801)].samples[1].price==202 and not A:Store(A:Market()),"ruleset change cancels a running scan")
+pvp=false
+local savedRules=C_GameRules
+C_GameRules=nil
+begin();finish({row(802,800,4)})
+local privateMarket=A:Market()
+check(A:Store(privateMarket).items[key(802)] and not T.account.auctions.markets[privateMarket],"incomplete identity saves observations on this character alone")
+local charTwo=T.db
+T.db=charOne
+check(not A:Store(A:Market()),"unidentified markets cannot merge across characters")
+T.db=charTwo
+C_GameRules=savedRules
+local choices=A:MarketList()
+local privateFound=false
+for _,name in ipairs(choices)do if name==privateMarket then privateFound=true end end
+check(privateFound and A:Market()==usMarket,"local history is still selectable when rules return")
+A:Forget(privateMarket,key(802))
+check(not A:Store(privateMarket) and A:Store(usMarket).items[key(801)],"forgetting a local history leaves shared prices in place")
+local reopened=T:KnowledgeRows({mode="auctions",market=privateMarket})
+check(reopened[3].body:find(usMarket,1,true),"a deleted local market returns the ledger to the current market")
+GetCurrentRegion=function()return 0 end
+check(A:Market()==privateMarket,"unavailable region cannot merge observations into a shared market")
+GetCurrentRegion=function()return 1 end
+local priorIsSecret=issecretvalue
+issecretvalue=function(v)return v==secret or priorIsSecret(v)end
+GetNormalizedRealmName=function()return secret end
+GetRealmName=function()return "   " end
+check(A:Market()==usMarket,"restricted or whitespace realm values fall back safely")
+rp=secret
+check(A:Market()==privateMarket,"restricted game rule cannot be treated as PvE")
+rp=false
+issecretvalue=priorIsSecret
+GetNormalizedRealmName=nil
+GetRealmName=function()return "Old Realm" end
+check(A:Market()=="Old Realm / Horde","legacy realm fallback preserves the original key including spaces")
+GetRealmName=nil
+check(A:Market()==usMarket,"absent realm functions do not prevent a scan")
+UnitFactionGroup=function()return nil end
+local ok,reason=A:Start()
+check(not ok and reason:find("faction",1,true) and not reason:find("realm",1,true),"unavailable faction has its own actionable message")
+UnitFactionGroup=function()return "Horde"end
+local previousTime=now;now=0
+ok,reason=A:Start();now=previousTime
+check(not ok and reason:find("time",1,true) and not reason:find("realm",1,true),"missing clock no longer reports an invalid realm")
+T.db=charOne
 print("AUCTION HISTORY PASSED: "..count.." assertions; simulated Auction House events and UI, not live-client validation.")
