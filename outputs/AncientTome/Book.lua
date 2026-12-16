@@ -6,6 +6,47 @@ local GOLD = { 0.82, 0.65, 0.36 }
 local BODY = "Fonts\\FRIZQT__.TTF"
 local DISPLAY = "Fonts\\MORPHEUS.TTF"
 
+-- The initials are finished title ornaments, arranged in four columns.
+-- Ordinary headings and untranslated initials keep the full text.
+local capitals = "ABCEPQT"
+function Tome:ChapterHeading(leaf, parent, title, guide, opening)
+    local letter = opening and title:sub(1,1) or nil
+    local index = letter and letter:match("^[A-Z]$") and capitals:find(letter,1,true)
+    local heading = leaf.title
+    if not index and not leaf.initial then heading:SetText(title);return end
+    if not leaf.initial then
+        leaf.initial = parent:CreateTexture(nil,"ARTWORK")
+        leaf.initial:SetTexture(MEDIA.."Capitals")
+        leaf.initial:SetSize(58,58)
+        leaf.initial:SetPoint("TOPLEFT",parent,"TOPLEFT",guide and 130 or 138,guide and -146 or -155)
+    end
+    leaf.initial:SetShown(index~=nil)
+    heading:ClearAllPoints()
+    if index then
+        local col, row = (index-1)%4, math.floor((index-1)/4)
+        leaf.initial:SetTexCoord(col/4,(col+1)/4,row/2,(row+1)/2)
+        local suffix = title:sub(2)
+        local size = guide and 27 or 26
+        if suffix:find("\n",1,true) then size=24 end
+        heading:SetText(suffix)
+        heading:SetJustifyH("LEFT")
+        heading:SetJustifyV("MIDDLE")
+        heading:SetSize(guide and 252 or 233,61)
+        heading:SetPoint("TOPLEFT",parent,"TOPLEFT",guide and 190 or 198,guide and -145 or -154)
+        repeat
+            if not heading:SetFont(DISPLAY,size,"") then heading:SetFont(BODY,size,"") end
+            size=size-1
+        until not heading.GetUnboundedStringWidth or heading:GetUnboundedStringWidth()<=heading:GetWidth() or size<19
+    else
+        heading:SetPoint("TOPLEFT",parent,"TOPLEFT",guide and 124 or 140,guide and -155 or -157)
+        heading:SetSize(guide and 322 or 290,guide and 72 or 58)
+        heading:SetJustifyH(guide and "CENTER" or "LEFT")
+        heading:SetJustifyV("TOP")
+        heading:SetFont(DISPLAY,guide and 28 or 25,"")
+        heading:SetText(title)
+    end
+end
+
 local function label(parent, text, size, x, y, width, height, color, align, display)
     local fs = parent:CreateFontString(nil, "OVERLAY")
     if not fs:SetFont(display and DISPLAY or BODY, size, "") then fs:SetFont(BODY, size, "") end
@@ -115,21 +156,13 @@ end
 
 function Tome:RenderPage(p, data, side)
     p.eyebrow:SetText(data.eyebrow)
-    p.title:SetText(data.title)
     p.folio:SetText(string.format("-  %02d  -", self:PageNumber(side)))
     p.dedication:SetText(data.dedication or "")
     p.quote:SetText(data.quote or "")
     p.sigil:SetShown(data.dedication ~= nil)
     p.rule:SetShown(data.dedication == nil)
-    if data.dedication then
-        p.title:ClearAllPoints()
-        p.title:SetPoint("TOPLEFT", p, "TOPLEFT", 124, -169)
-        p.title:SetFont(DISPLAY, 35, "")
-    else
-        p.title:ClearAllPoints()
-        p.title:SetPoint("TOPLEFT", p, "TOPLEFT", side == "left" and 124 or 554, -155)
-        p.title:SetFont(DISPLAY, 28, "")
-    end
+    if side=="left" then self:ChapterHeading(p,p,data.title,true,true)
+    else p.title:SetText(data.title) end
     for i, section in ipairs(p.sections) do
         local value = data.sections and data.sections[i]
         section.heading:SetText(value and value[1] or "")

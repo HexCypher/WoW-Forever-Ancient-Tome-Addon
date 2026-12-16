@@ -3,11 +3,12 @@
 An illustrated grimoire you can open and browse in game, with linked reference
 pages, personal notes, and a shared account ledger.
 
-Version **0.6.0** targets WoW Forever, interface **16001**.
+Version **0.7.0** targets WoW Forever, interface **16001**.
 
 ## Features
 
-- Weathered book artwork, a cover, chapter tabs, page navigation, and bookmarks.
+- Weathered book artwork, illuminated chapter initials, a cover, tabs, and bookmarks.
+- Separate faction menus for usable equipment and quest lists, saved per character.
 - Floating book icon with size, position, visibility, and drag-lock options.
 - Compendium chapters for quests, creatures, items, areas, professions, and more.
 - Armory equipment search with slot filters, item stats, and gains and losses
@@ -53,8 +54,15 @@ Left-click the floating book to open it; right-click for options.
 
 Shared notes save as you type; WoW writes them to disk on normal logout or
 `/reload`. They are shared by characters on the same WoW account and installation.
-Quest progress remains character-specific. Area plans include all factions and
-classes and do not guarantee quest eligibility or exhaustive server coverage.
+Quest progress and faction filters are specific to each character.
+
+Click **Both factions** in **Check Usable Equipment**, **Quests**, or an area
+quest plan. Choose **Horde only** or **Alliance only** for exclusive listings.
+Choose **Horde + shared** or **Alliance + shared** to include common quests
+and drops. **Both factions** also includes entries with unknown affiliation.
+Gear labels identify a tooltip restriction or the sources recorded by QuestieDB.
+A faction vendor or quest reward does not necessarily restrict who can wear it.
+Area plans follow the quest filter. Class, race and other requirements still apply.
 
 Choose **Armory → Check Usable Equipment**. A level 20 character sees gear
 requiring levels 18 through 22. **Now** shows what you can wear today, **Soon**

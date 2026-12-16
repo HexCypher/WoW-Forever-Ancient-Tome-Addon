@@ -63,7 +63,6 @@ function T:SyncAccountNotes()
         if page.edit:GetText()~=value then page.edit:SetText(value);page.scroll:SetVerticalScroll(0) end
     end
     self.accountNotes:Show()
-    self.knowledge.leaves[1].title:SetText("Account Ledger")
     self.knowledge.leaves[2].title:SetText("Shared Notes")
     self.knowledge.leaves[1].folio:SetText("-  Shared leaf I  -")
     self.knowledge.leaves[2].folio:SetText("-  Shared leaf II  -")

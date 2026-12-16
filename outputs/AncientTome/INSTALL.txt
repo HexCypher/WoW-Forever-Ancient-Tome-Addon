@@ -1,4 +1,4 @@
-ANCIENT TOME 0.6.0 — THE WAYFARER'S GRIMOIRE
+ANCIENT TOME 0.7.0 — THE WAYFARER'S GRIMOIRE
 World of Warcraft: Forever | Interface 16001
 
 INSTALL
@@ -48,6 +48,20 @@ COMMANDS
 /tome help                      Command summary
 Chapter IDs: bestiary, armory, quests, atlas, professions, expeditions, economy,
 journal, party, accountnotes. The separate reference module controls QuestieDB access.
+
+FACTION FILTERS
+Click Both factions above the slot list in Check Usable Equipment or on the
+right page in Quests, quest search and the Area Quest Planner. The Tome saves
+the Armory and quest choices independently for each character.
+
+Horde only and Alliance only show entries tied to one side. Horde + shared and
+Alliance + shared include shared quests and drops. Both factions restores the
+full list, including entries with no faction data. Clear filters in the Armory
+also resets its faction choice. Changing sides keeps your other search filters.
+
+For gear, an explicit tooltip restriction takes priority. Otherwise the label
+describes known quest rewards, merchants or drops. A vendor's faction alone
+does not restrict who can wear the item. Usability still uses your character.
 
 ARMORY EQUIPMENT CHECK
 Enable QuestieDB Forever. Open Armory and choose Check Usable Equipment.
@@ -148,12 +162,11 @@ earlier prerequisite steps, including those picked up outside the destination.
 Click any quest to browse its objectives, givers, prerequisite links and rewards.
 Progress filter cycles All quests -> Outstanding -> Active -> Completed.
 ALL and ONE distinguish mandatory groups from alternative prerequisite branches;
-parent quests that must stay active are labeled separately. Earlier steps include
-all branches, not an assertion that every listed quest must be completed.
+parent quests that must stay active are labeled separately. Earlier steps follow
+the faction filter. Choose Both factions to see hidden prerequisite branches.
 
-QuestieDB Forever supplies the reference. Plans include all races/classes and
-are not a full eligibility check (reputation, professions, events and other
-restrictions can apply). No matching record does not prove there are no quests.
+QuestieDB Forever supplies the reference. Race, class, reputation, professions
+and events may further restrict eligibility. The reference may be incomplete.
 Repeatable quests can remain useful after completion; use All quests to see them.
 The installed baked reference yielded six RFC quests and two earlier Hidden
 Enemies steps in the offline check. Live source corrections may change results.

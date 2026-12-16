@@ -28,6 +28,8 @@ function L:Search(query, filters, callback)
     local jobs, results, seen = {}, {}, {}
     local typedKind, typedID = T.Registry:Split(query)
     if typedKind then filters.kind, query = typedKind, tostring(typedID) end
+    local faction=T.Factions:Get("quest")
+    local reference=T.Registry:Available(T.QuestieProvider)
     for _, id in ipairs(T.Registry.providerOrder) do
         local provider = T.Registry.providers[id]
         if T.Registry:Available(provider) and (not filters.provenance or provider.provenance == filters.provenance) then
@@ -67,8 +69,16 @@ function L:Search(query, filters, callback)
                 local key = T.Registry:Key(job.kind, id)
                 if ok and T.Compat:IsSafe(title) and type(title) == "string" and key and not seen[key]
                     and (query == "" or tostring(id) == query or title:lower():find(query, 1, true)) then
-                    local matches = true
+                    local matches,side = true,nil
                     if filters.status and job.kind == "quest" then matches = self:QuestStatus(id) == filters.status end
+                    if matches and job.kind=="quest" then
+                        if reference then
+                            local success,value=T.Compat:Guard("quest-faction",T.Factions.Quest,T.Factions,id)
+                            if success then side=value end
+                        end
+                        side=side or "Unknown"
+                        matches=T.Factions:Matches(faction,side)
+                    end
                     if matches and (filters.minLevel or filters.maxLevel) then
                         local entity = T.Registry:Get(key)
                         local level = entity and entity.level
@@ -77,7 +87,7 @@ function L:Search(query, filters, callback)
                     end
                     if matches then
                         seen[key] = true
-                        results[#results + 1] = { key = key, title = title, provenance = job.p.provenance, kind = job.kind }
+                        results[#results + 1] = { key = key, title = title, provenance = job.p.provenance, kind = job.kind, faction = side }
                         if #results >= 300 then finish(true); return end
                     end
                 end

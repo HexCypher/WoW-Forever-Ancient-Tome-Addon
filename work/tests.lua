@@ -88,7 +88,7 @@ check(Tome.isOpen and Tome.open:IsShown() and not Tome.cover:IsShown(),'cover op
 check(Tome.db.spread==2,'last page restored')
 for i=1,#Tome.chapters do
     Tome:GoTo(i,true)
-    check(Tome.left.title.text==Tome.chapters[i].left.title,'render chapter '..i)
+    check(Tome.left.initial.shown and Tome.left.title.text==Tome.chapters[i].left.title:sub(2),'illuminated chapter '..i)
 end
 check(not Tome.next.enabled and Tome.previous.enabled,'end navigation states')
 check(Tome.left.noteScroll.shown and Tome.left.note.shown,'notes accessible')

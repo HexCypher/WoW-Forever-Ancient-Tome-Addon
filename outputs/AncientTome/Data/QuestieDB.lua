@@ -145,6 +145,7 @@ function Q.get(kind, id)
         return value
     end
     if kind == "quest" then
+        e.facts[#e.facts+1]={"Faction",T.Factions:Quest(id)}
         e.level = fact("Quest level", "questLevel")
         fact("Minimum level", "requiredLevel")
         local text = get(kind,id,"objectivesText")

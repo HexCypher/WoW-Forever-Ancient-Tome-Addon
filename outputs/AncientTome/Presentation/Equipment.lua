@@ -33,6 +33,7 @@ local function describe(item,job,selected)
     local state=item.status=="now" and "Ready" or item.status=="soon" and "Soon" or "Unverified"
     local title=state.." / Lv "..item.required
     if item.subtype and item.subtype~="" then title=title.." / "..C:Plain(item.subtype) end
+    title=title.." / "..item.source
     local lines={title,statsText(item.stats,false)}
     for _,slot in ipairs(item.slots) do
         if selected==0 or selected==slot then
@@ -75,7 +76,7 @@ function E:Create(k,button,label)
         b.caption:SetText(mode[2]);b.caption:SetJustifyH("CENTER")
         panel.modes[mode[1]]=b
     end
-    panel.info=label(panel,"",140,195,290,12,ink)
+    panel.info=label(panel,"",140,195,135,12,ink)
     for slot=0,#self.names do
         local column=math.floor(slot/10)
         local b=choice(140+column*149,226+(slot%10)*24,141,"slot",slot)
@@ -89,6 +90,8 @@ function E:Create(k,button,label)
     end,accent)
     panel.clear=button(panel,"Clear filters",293,508,137,function()
         k.search:SetText("")
+        T.Factions:Set("gear","all")
+        k.picker.menu:Hide()
         L.current.slot=0;L.current.when="all";self:Filter("query","")
     end,faded)
     panel.message=label(panel,"",570,215,290,14,ink);panel.message:SetHeight(260)
@@ -131,9 +134,11 @@ function E:Select(job,route)
     local when=route.when or "all"
     local slot=route.slot or 0
     local counts,items,unverified={}, {}, 0
+    local choice=T.Factions:Get("gear")
     for _,item in ipairs(job and job.results or {}) do
-        if item.status=="check" then unverified=unverified+1 end
-        if matches(item,query,when) then
+        local allowed=T.Factions:Matches(choice,item.faction)
+        if allowed and item.status=="check" then unverified=unverified+1 end
+        if allowed and matches(item,query,when) then
             counts[0]=(counts[0] or 0)+1
             local include=slot==0
             for _,target in ipairs(item.slots) do
@@ -192,11 +197,12 @@ function E:Paint()
     local p,k,job,route=self.panel,T.knowledge,self.job,L.current
     if not p or route.mode~="equipment" then return end
     local slot=route.slot or 0
+    k.picker.button.caption:SetText(T.Factions.names[T.Factions:Get("gear")].."  >")
     local unverified=self:Select(job,route)
-    local info,message,foot="Select a slot to compare items.","",""
+    local info,message,foot="Select a slot","",""
     if self.error then message=self.error
     elseif job then
-        info="Level "..job.level.."    /    Required level "..job.low.." - "..job.high
+        info="Lv "..job.level.."   /   "..job.low.." - "..job.high
         if not job.done then
             if C:InCombat() then foot="Paused during combat"
             elseif not job.indexed then foot="Reading items   "..(job.cursor-1).." / "..(job.ids and #job.ids or "...")
@@ -204,7 +210,7 @@ function E:Paint()
             message=foot
         else
             foot=unverified.." unverified   /   "..job.missing.." unavailable"
-            message="No matches for these filters. Try All slots, clear the search, or look under Unverified."
+            message="No matches for these filters. Try Both factions, Clear filters or Unverified."
         end
         if #self.items>0 then message="" end
     end

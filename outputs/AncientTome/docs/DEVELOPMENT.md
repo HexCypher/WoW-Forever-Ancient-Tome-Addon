@@ -206,3 +206,20 @@ simulated behavior including `work/equipment-tests.lua`. A separate read-only
 check of the installed QuestieDB 1.1.11 metadata examined 23,978 IDs per level.
 The level 20 shortlist contained 634 records before applying client restrictions.
 Live eligibility, tooltip content, layout and timing still need in-game checks.
+
+## 0.7.0 chapter openings and faction filters
+
+`work/build-initials.ps1` typesets the seven decorated initials into a 512 by
+256 BGRA texture using GDI+ and the locally installed Old English Text MT.
+`Book.lua` selects the 128-pixel cell matching the opening letter. Unrecognized
+initials leave the complete heading intact. No font file is bundled.
+
+`Data/Factions.lua` uses the provider's wide race masks and checks giver
+affiliation when a quest has no mask. Equipment uses an explicit tooltip
+restriction first, then recorded drops, reward quests and vendors. Gear is
+classified once per scan. The picker filters cached results. Quest searches
+and plans filter before the result limits and retain progress criteria.
+
+Run `node work/validate-compendium.cjs` for simulated UI and data checks.
+`node work/verify-area-data.cjs` checks the separately installed QuestieDB
+metadata for RFC, earlier steps and representative gear sources.

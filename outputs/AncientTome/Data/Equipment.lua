@@ -134,16 +134,17 @@ local function requirements(link,required)
         local ok, localized = pcall(string.format,ITEM_MIN_LEVEL,required)
         if ok then levelText=localized end
     end
-    local levelOnly = false
+    local levelOnly,restriction = false,nil
     for i=2,#tip.lines do
         local line=tip.lines[i]
+        restriction=restriction or T.Factions:Restriction(line.leftText) or T.Factions:Restriction(line.rightText)
         if red(line.rightColor) then return false end
         if red(line.leftColor) then
             if line.leftText~=levelText then return false end
             levelOnly=true
         end
     end
-    return true,levelOnly
+    return true,levelOnly,restriction
 end
 
 local function eligibility(id,link,required,level,dual,equip)
@@ -152,16 +153,16 @@ local function eligibility(id,link,required,level,dual,equip)
     if C:Has("C_PlayerInfo.CanUseItem") then can=C:Call("C_PlayerInfo.CanUseItem",id) end
     local future=required>level
     if can==false and not future then return end
-    local clear,levelOnly=requirements(link,required)
+    local clear,levelOnly,restriction=requirements(link,required)
     if clear==false then return end
-    if equip=="INVTYPE_WEAPONOFFHAND" and dual==nil then return "check" end
+    if equip=="INVTYPE_WEAPONOFFHAND" and dual==nil then return "check",restriction end
     if future then
-        if can==true or levelOnly then return "soon" end
+        if can==true or levelOnly then return "soon",restriction end
         if can==false and clear then return end
-        return "check"
+        return "check",restriction
     end
-    if can==true or (can==nil and not C:Has("C_PlayerInfo.CanUseItem") and clear and not levelOnly) then return "now" end
-    return "check"
+    if can==true or (can==nil and not C:Has("C_PlayerInfo.CanUseItem") and clear and not levelOnly) then return "now",restriction end
+    return "check",restriction
 end
 
 local function inspect(job,id)
@@ -173,10 +174,11 @@ local function inspect(job,id)
     if required<job.low or required>job.high then return true end
     local targets=E:Slots(equip,job.dual)
     if #targets==0 then return true end
-    local status=eligibility(id,link,required,job.level,job.dual,equip)
+    local status,restriction=eligibility(id,link,required,job.level,job.dual,equip)
     if status then
+        local side,source=T.Factions:Gear(id,restriction)
         job.results[#job.results+1]={id=id,title=name,link=link,level=ilvl,required=required,subtype=subtype,
-            equip=equip,icon=icon,slots=targets,status=status}
+            equip=equip,icon=icon,slots=targets,status=status,faction=side,source=source}
     end
     return true
 end

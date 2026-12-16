@@ -82,7 +82,7 @@ for _,kind in ipairs({"Quest","Npc","Item","Object"})do
 end
 `,'harness');
 for(const name of ['dungeons','areaIdToUiMapId','subZoneToParentZone'])run(fs.readFileSync(path.join(root,'support/Forever/Zones',name+'.lua'),'utf8'),name);
-for(const name of ['Core/Compat.lua','Core/Registry.lua','Core/Logic.lua','Data/QuestieDB.lua','Core/AreaPlanner.lua']){
+for(const name of ['Core/Compat.lua','Core/Registry.lua','Core/Logic.lua','Data/QuestieDB.lua','Data/Factions.lua','Core/AreaPlanner.lua']){
  const source=fs.readFileSync('outputs/AncientTome/'+name,'utf8');run('(function(...)\n'+source+'\nend)("AncientTome",T)',name);
 }
 run(`
@@ -103,5 +103,18 @@ local prep={};for _,q in ipairs(results.preparation)do prep[q.id]=true;print("PR
 assert(prep[5726] and prep[5727],"Missing Hidden Enemies preparation chain")
 assert(#T.AreaPlanner:Destinations("RFC")==1,"RFC destination alias")
 print("INSTALLED DATA PASSED: "..results.examined.." quests checked in "..batches.." batches; "..#results.quests.." RFC quests, "..#results.preparation.." earlier steps.")
+for _,side in ipairs({"Horde","Alliance"}) do
+    local selected
+    T.AreaPlanner:Scan(2437,function(plan,err)assert(plan,err);selected=plan end,side)
+    while #jobs>0 do local j=table.remove(jobs,1);if not j.cancelled then j.fn()end end
+    assert(selected and #selected.quests==(side=="Horde" and 6 or 0))
+    assert(#selected.preparation==(side=="Horde" and 2 or 0))
+    print(side.." only / "..#selected.quests.." RFC quests / "..#selected.preparation.." earlier steps")
+end
+assert(T.Factions:Gear(60)=="Alliance","Layered Tunic reward")
+assert(T.Factions:Gear(85)=="Horde","Dirty Leather Vest vendors")
+assert(T.Factions:Gear(45)=="Shared","Squire's Shirt drop")
+assert(T.Factions:Gear(25)=="Unknown","Worn Shortsword without recorded sources")
+print("INSTALLED FACTION DATA PASSED: quest rewards, vendors, drops, missing sources and faction-specific plans.")
 `,'assertions');
 console.log('Read-only baked-data check; live API behavior and dynamic corrections are not validated.');

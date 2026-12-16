@@ -150,3 +150,17 @@ The [Forever UI reference](https://github.com/reckhou/WoWBlzCode) was used to
 check item loading, player eligibility, inventory and tooltip signatures.
 Ancient Tome requests the live item links and numeric stats from the game.
 No item catalog or client artwork is included in this feature.
+
+## 0.7.0 faction scope and initials
+
+The installed QuestieDB 1.1.11 public API exposes `Enum.factionRaceMasks`,
+`requiredRaces`, `friendlyToFaction`, reward quests, drops and vendors.
+The [Questie Forever development notes](https://github.com/Questie/Questie/blob/master/docs/forever-development.md)
+describe the two Skyborne bits above the normal 32-bit mask. The addon compares
+the full numbers. Faction-specific vendors and quests describe acquisition.
+An explicit restriction from the [item tooltip](https://warcraft.wiki.gg/wiki/API_C_TooltipInfo.GetHyperlink)
+takes priority.
+
+The Capitals texture contains seven typeset ornaments. The panel borders,
+leaves, color washes and gold detailing are drawn by the build script. The
+letterforms use Old English Text MT installed on the build machine.

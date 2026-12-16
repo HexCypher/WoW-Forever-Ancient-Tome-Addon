@@ -2,6 +2,7 @@ local _, T = ...
 local C, R, L, Q = T.Compat, T.Registry, T.Logic, T.QuestieProvider
 local P = {}
 T.AreaPlanner = P
+local F=T.Factions
 local aliases = {["ragefire chasm"]="rfc"}
 local function read(kind, id, field) return Q.Read(kind, id, field) end
 local function list(value) return type(value)=="table" and value or {} end
@@ -60,14 +61,17 @@ function P:RequirementMet(signed, mode)
     return false
 end
 
-function P:RequirementsText(id)
+function P:RequirementsText(id,choice)
     local parts={}
     for _,group in ipairs(self:Prerequisites(id)) do
-        local names,met={},0
+        local names,met,hidden={},0,false
         for _,signed in ipairs(group.ids) do
-            names[#names+1]=questName(math.abs(signed))
+            if not choice or choice=="all" or F:Matches(choice,F:Quest(math.abs(signed))) then
+                names[#names+1]=questName(math.abs(signed))
+            else hidden=true end
             if self:RequirementMet(signed,group.mode) then met=met+1 end
         end
+        if hidden then names[#names+1]="[filtered prerequisite]" end
         local fulfilled=(group.mode=="one" and met>0) or met==#group.ids
         parts[#parts+1]=(group.mode=="active" and "Keep active: " or ("Complete "..group.mode..": "))..
             table.concat(names,group.mode=="one" and " OR " or ", ")..(fulfilled and " [met]" or " [check]")
@@ -75,17 +79,20 @@ function P:RequirementsText(id)
     return table.concat(parts,"\n")
 end
 
-function P:Pickup(id)
+function P:Pickup(id,choice)
     local parts={}
     for group,kind in ipairs({"npc","object","item"}) do
         for _,giver in ipairs(list(list(read("quest",id,"startedBy"))[group])) do
-            local name=read(kind,giver,"name") or (kind..":"..giver)
-            local regions={}
-            if kind~="item" then
-                for area in pairs(list(read(kind,giver,"spawns"))) do regions[#regions+1]=Q.name("area",area) end
-                table.sort(regions)
+            local side=kind=="npc" and choice and choice~="all" and F:Npc(giver)
+            if not side or side=="Shared" or side=="Unknown" or F:Matches(choice,side) then
+                local name=read(kind,giver,"name") or (kind..":"..giver)
+                local regions={}
+                if kind~="item" then
+                    for area in pairs(list(read(kind,giver,"spawns"))) do regions[#regions+1]=Q.name("area",area) end
+                    table.sort(regions)
+                end
+                parts[#parts+1]=name..(#regions>0 and (" - "..table.concat(regions,", ")) or "")
             end
-            parts[#parts+1]=name..(#regions>0 and (" - "..table.concat(regions,", ")) or "")
         end
     end
     return #parts>0 and table.concat(parts,"; ") or "Pickup not recorded"
@@ -93,15 +100,20 @@ end
 
 -- A destination scan has one cancellable owner, yields every 20 quests, and never
 -- uses a giver's outdoor location as evidence that its objectives belong here.
-function P:Scan(area, callback)
+function P:Scan(area, callback, choice)
     L:Cancel()
     if not R:Available(Q) then callback(nil,"QuestieDB Forever is unavailable.");return end
     local serial=L.serial
     local group=Q.AreaGroup(area)
     local ids=Q.list("quest")
     local cursor, phase, queueCursor = 1, "quests", 1
-    local plan={area=area,quests={},preparation={},examined=0}
+    local plan={area=area,quests={},preparation={},examined=0,choice=choice or "all"}
     local targets, queued, queue, spawnCache = {}, {}, {}, {}
+    local sides={}
+    local function include(id)
+        if not sides[id] then sides[id]=F:Quest(id) end
+        return F:Matches(choice,sides[id])
+    end
     local function inArea(kind,id)
         local key=kind..":"..id
         if spawnCache[key]~=nil then return spawnCache[key] end
@@ -136,7 +148,7 @@ function P:Scan(area, callback)
         for _,requirements in ipairs(P:Prerequisites(id)) do
             for _,signed in ipairs(requirements.ids) do
                 local nextID=math.abs(signed)
-                if not queued[nextID] then
+                if not queued[nextID] and include(nextID) then
                     queued[nextID]=true
                     if #queue<600 then queue[#queue+1]=nextID else plan.truncated=true end
                 end
@@ -166,16 +178,16 @@ function P:Scan(area, callback)
                 if id then
                     plan.examined=plan.examined+1
                     local reason=matches(id)
-                    if reason then
+                    if reason and include(id) then
                         if #plan.quests<600 then
-                            targets[id]=true;plan.quests[#plan.quests+1]={id=id,reason=reason,pickup=P:Pickup(id)};enqueue(id)
+                            targets[id]=true;plan.quests[#plan.quests+1]={id=id,reason=reason,pickup=P:Pickup(id,choice),faction=sides[id]};enqueue(id)
                         else plan.truncated=true end
                     end
                 else phase="preparation" end
             else
                 local id=queue[queueCursor];queueCursor=queueCursor+1
                 if not id then finish();return end
-                if not targets[id] then plan.preparation[#plan.preparation+1]={id=id,pickup=P:Pickup(id)} end
+                if not targets[id] then plan.preparation[#plan.preparation+1]={id=id,pickup=P:Pickup(id,choice),faction=sides[id]} end
                 enqueue(id)
             end
         end
@@ -184,16 +196,16 @@ function P:Scan(area, callback)
     L:Schedule(guarded)
 end
 
-function P:Summary(entry)
+function P:Summary(entry,choice)
     local id=entry.id
     local status=L:QuestStatus(id)
     if status=="not recorded complete" then status="Not in log" end
     local minimum=read("quest",id,"requiredLevel")
     local level=C:Call("UnitLevel","player")
-    local result=status.." / Min "..tostring(minimum or "?").." / Quest "..tostring(read("quest",id,"questLevel") or "?")
+    local result=(entry.faction or "Unknown").." / "..status.." / Min "..tostring(minimum or "?").." / Quest "..tostring(read("quest",id,"questLevel") or "?")
     if minimum and level and minimum>level then result=result.." (above your level)" end
     result=result.."\nPickup: "..entry.pickup
-    local requirements=self:RequirementsText(id)
+    local requirements=self:RequirementsText(id,choice)
     if requirements~="" then result=result.."\n"..requirements end
     if (read("quest",id,"requiredRaces") or 0)~=0 or (read("quest",id,"requiredClasses") or 0)~=0 then
         result=result.."\nRace/class restrictions apply."
@@ -224,7 +236,7 @@ function P:Rows(route,row)
         T.planRoute=route;T.areaPlan=nil;T.areaPlanError=nil
         self:Scan(route.area,function(plan,err)
             if L.current==route then T.areaPlan=plan;T.areaPlanError=err;T:RenderKnowledge(true) end
-        end)
+        end,F:Get("quest"))
     end
     local title=route.title or Q.name("dungeon",route.area) or Q.name("area",route.area)
     row(rows,"Choose another destination","Search by zone or dungeon name",nil,function()L:Navigate({mode="areas"})end)
@@ -238,7 +250,7 @@ function P:Rows(route,row)
         return rows,title
     end
     local plan=T.areaPlan
-    row(rows,"Preparation overview",#plan.quests.." destination quests / "..#plan.preparation.." earlier chain steps. Progress is for this character. Includes all factions and classes; this is not an eligibility check.")
+    row(rows,"Preparation overview",F.names[plan.choice].." / "..#plan.quests.." destination quests / "..#plan.preparation.." earlier chain steps. Race, class and other requirements still apply.")
     row(rows,"Refresh progress","Read this character's quest flags again",nil,function()T:RenderKnowledge(true)end)
     local function show(entry)
         local status=L:QuestStatus(entry.id)
@@ -248,14 +260,14 @@ function P:Rows(route,row)
     local visible=0
     for _,entry in ipairs(plan.quests) do
         if show(entry) then
-            visible=visible+1;row(rows,questName(entry.id),self:Summary(entry),"quest:"..entry.id)
+            visible=visible+1;row(rows,questName(entry.id),self:Summary(entry,plan.choice),"quest:"..entry.id)
         end
     end
-    if visible==0 then row(rows,"No destination quests shown","Change the progress filter or destination. No match means the source has no matching record, not proof that the area has no quests.")end
+    if visible==0 then row(rows,"No destination quests shown","Change faction, progress or destination. QuestieDB may have incomplete coverage.")end
     if #plan.preparation>0 then
         row(rows,"Earlier chain steps","These can start outside the destination. Alternative branches are included; follow each quest's ALL / ONE requirements. Click a quest for its giver, objectives and linked rewards.")
         for _,entry in ipairs(plan.preparation) do
-            if show(entry) then row(rows,questName(entry.id),self:Summary(entry),"quest:"..entry.id) end
+            if show(entry) then row(rows,questName(entry.id),self:Summary(entry,plan.choice),"quest:"..entry.id) end
         end
     end
     if plan.truncated then row(rows,"Large plan","Capped at 600 destination quests and 600 prerequisite references. This list is incomplete.")end

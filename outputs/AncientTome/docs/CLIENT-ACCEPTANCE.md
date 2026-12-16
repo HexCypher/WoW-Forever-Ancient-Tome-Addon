@@ -48,8 +48,8 @@ User elected to test manually; no live gameplay or computer control was used.
    Check pickup locations, the six source-listed quests and Hidden Enemies
    earlier steps. Click quest links, inspect giver/objective/reward references,
    and test Back, Forward and leaf navigation.
-6. Cycle progress filters. Confirm they reflect this character; all factions and
-   classes are listed, not a guarantee that each quest is currently available.
+6. Select Both factions and cycle progress filters. Confirm they reflect this
+   character. Availability may depend on additional restrictions.
 7. Try another dungeon (including one with alternate area IDs) and an outdoor
    zone. Check a quest picked up outside its destination remains discoverable.
 8. Close/reopen or change destinations during lookup. Resume browsing after
@@ -111,3 +111,18 @@ Live confirmation is pending. With QuestieDB Forever enabled, reload the UI.
 4. Change gear with the list open and verify the new differences. Check that
    **Check again** retries unavailable data. Confirm that closing the book stops
    a running scan and that a scan interrupted by combat resumes after combat.
+
+## 0.7.0 chapter art and faction menus
+
+Live confirmation is pending.
+
+1. Open the ten Compendium chapters and the six Field Guide spreads. Look for
+   one large initial on each left chapter heading, including Account Ledger.
+   Check the title fits, the notes editor works, and normal pages have no tile.
+2. Open Check Usable Equipment. Change Both factions to Horde only, Alliance
+   only and each shared option. Verify slot counts update, item stats remain
+   visible, and Clear filters restores Both factions.
+3. Change faction on a quest name search and a destination plan. Check that
+   progress filters survive. Compare Horde and Alliance results for RFC.
+4. Reload the UI and verify the two settings independently. Try another
+   character and confirm its own choices are retained.

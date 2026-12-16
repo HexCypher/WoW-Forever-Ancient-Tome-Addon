@@ -30,7 +30,7 @@ UnitClass=function()return "Mage"end
 UnitGroupRolesAssigned=function()return "DAMAGER"end
 UnitLevel=function()return 10 end
 C_EncounterJournal={GetDungeonEntrancesForMap=function()return{}end,GetEncountersOnMap=function()return{}end}
-load("Core/AreaPlanner.lua");load("Data/Live.lua");load("Data/Equipment.lua");load("Data/Bridges.lua");load("Chapters/Catalog.lua");load("Presentation/Knowledge.lua");load("Presentation/Equipment.lua");load("Presentation/AccountNotes.lua");load("Core/Events.lua")
+load("Core/AreaPlanner.lua");load("Data/Live.lua");load("Data/Equipment.lua");load("Data/Bridges.lua");load("Chapters/Catalog.lua");load("Presentation/FactionPicker.lua");load("Presentation/Knowledge.lua");load("Presentation/Equipment.lua");load("Presentation/AccountNotes.lua");load("Core/Events.lua")
 T.Registry:Initialize();T:CollectInitial()
 check(T.Live.equipment[1].id==900005,"equipment snapshot")
 check(T.Live.quests[900001].title=="Fixture live quest","quest snapshot")

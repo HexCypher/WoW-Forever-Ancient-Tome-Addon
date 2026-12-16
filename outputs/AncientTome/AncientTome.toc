@@ -2,7 +2,7 @@
 ## Title: Ancient Tome
 ## Notes: A linked knowledge compendium and weathered field journal for Forever.
 ## Author: Codex
-## Version: 0.6.0
+## Version: 0.7.0
 ## SavedVariables: AncientTomeAccount
 ## SavedVariablesPerCharacter: AncientTomeDB
 ## OptionalDeps: QuestieDB, TomTom, Auctionator
@@ -16,6 +16,7 @@ Core\Diagnostics.lua
 Core\Registry.lua
 Core\Logic.lua
 Data\QuestieDB.lua
+Data\Factions.lua
 Core\AreaPlanner.lua
 Data\Live.lua
 Data\Equipment.lua
@@ -24,6 +25,7 @@ Data\AuctionHistory.lua
 Data\CraftingUses.lua
 Chapters\Catalog.lua
 Book.lua
+Presentation\FactionPicker.lua
 Presentation\Knowledge.lua
 Presentation\Equipment.lua
 Presentation\AccountNotes.lua

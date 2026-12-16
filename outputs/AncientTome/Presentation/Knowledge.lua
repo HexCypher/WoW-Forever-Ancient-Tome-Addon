@@ -186,7 +186,10 @@ function T:KnowledgeRows(route)
         else
             if self.searchMeta.truncated then row(rows,"Narrow your search","First 300 matches shown. Enter more of the name or choose a kind.")end
             if #self.searchResults==0 then row(rows,"No matching entries","Try another name or clear a filter. Some sources require their optional addon or a personal discovery.")end
-            for _,result in ipairs(self.searchResults)do row(rows,result.kind.." / "..result.provenance,result.title,result.key)end
+            for _,result in ipairs(self.searchResults)do
+                local faction=result.faction and " / "..result.faction or ""
+                row(rows,result.kind.." / "..result.provenance..faction,result.title,result.key)
+            end
         end
     elseif route.mode=="entity"or route.mode=="compare"then
         local entity=R:Get(route.key)
@@ -321,9 +324,10 @@ function T:RenderKnowledge(refresh)
     local filters=not (areaMode or shared or auctionMode or equipmentMode)
     k.kind:SetShown(filters);k.source:SetShown(filters);k.status:SetShown(filters)
     k.search:SetShown(not shared and route.mode~="auctionhistory");k.seek:SetShown(not shared and route.mode~="auctionhistory")
-    k.search:SetText(route.query or "")
-    k.filterKind,k.filterSource,k.filterStatus=route.kind,route.provenance,route.status
-    k.kind.caption:SetText(route.kind or "Any kind");k.source.caption:SetText(route.provenance or "Any source")
+    if not refresh or not k.search:HasFocus() then k.search:SetText(route.query or "") end
+    local questChapter=route.mode=="chapter" and route.chapter=="quests"
+    k.filterKind,k.filterSource,k.filterStatus=questChapter and "quest" or route.kind,route.provenance,route.status
+    k.kind.caption:SetText(k.filterKind or "Any kind");k.source.caption:SetText(route.provenance or "Any source")
     k.status.caption:SetText(route.status=="not recorded complete"and "Incomplete"or route.status or "Any quest")
     local rows,title=self:KnowledgeRows(route)
     local pages,used={{}},0
@@ -339,7 +343,8 @@ function T:RenderKnowledge(refresh)
     local cursor=0
     for side=1,2 do
         local pageIndex=(self.leaf-1)*2+side
-        k.leaves[side].title:SetText(side==1 and text(title)or (route.mode=="index"and "Contents"or "Continued"))
+        if side==1 then self:ChapterHeading(k.leaves[side],k,text(title),false,route.mode=="chapter" and self.leaf==1)
+        else k.leaves[side].title:SetText(route.mode=="index" and "Contents" or "Continued") end
         k.leaves[side].folio:SetText(string.format("-  %02d  /  %02d  -",pageIndex,math.max(2,#pages)))
         for _,r in ipairs(pages[pageIndex]or {})do
             cursor=cursor+1
@@ -375,6 +380,7 @@ function T:RenderKnowledge(refresh)
     elseif self.options then self.options:Hide()end
     if shared and self.SyncAccountNotes then self:SyncAccountNotes()
     elseif self.CloseAccountNotes then self:CloseAccountNotes()end
+    self:SyncFactionPicker(k,button,label)
     if equipmentMode then self.Equipment:Show(k,button,label)
     elseif self.Equipment and self.Equipment.panel then self.Equipment.panel:Hide() end
 end
