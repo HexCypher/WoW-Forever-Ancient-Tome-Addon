@@ -96,3 +96,18 @@ ruleset, and faction or **This character only**. Check a price against the
 starred list and verify that its history survives a reload. Named markets should
 still be selectable under **Market**. The blank-realm scan passed in simulation.
 Live confirmation remains pending.
+
+## 0.6.0 Armory check
+
+Live confirmation is pending. With QuestieDB Forever enabled, reload the UI.
+
+1. Choose **Armory → Check Usable Equipment** and verify the required-level
+   window. Check a known class restriction and compare **Now** and **Soon**
+   against a native tooltip. Inspect **Unverified** separately.
+2. Choose a slot, try a partial name, and page through matches. Hover an item,
+   click for its full comparison, follow the sources link, and use Back.
+3. Compare each ring separately. Test an empty slot, a negative change on a
+   stat absent from the candidate, and a two-handed swap with an off-hand item.
+4. Change gear with the list open and verify the new differences. Check that
+   **Check again** retries unavailable data. Confirm that closing the book stops
+   a running scan and that a scan interrupted by combat resumes after combat.

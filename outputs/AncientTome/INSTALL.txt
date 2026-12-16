@@ -1,4 +1,4 @@
-ANCIENT TOME 0.5.1 — THE WAYFARER'S GRIMOIRE
+ANCIENT TOME 0.6.0 — THE WAYFARER'S GRIMOIRE
 World of Warcraft: Forever | Interface 16001
 
 INSTALL
@@ -30,6 +30,7 @@ COMMANDS
 /tome notes                    Original writable leaves
 /tome account                  Account-wide shared notes (also /tome shared)
 /tome area Ragefire Chasm       Find a destination's quests (RFC also works)
+/tome gear                     Check usable equipment across all slots
 /tome auctions                 Favorites scans and price history (also /tome prices)
 /tome marks                    Bookmarked knowledge entries
 /tome filter kind=quest min=10 max=20 status=active source=static
@@ -47,6 +48,27 @@ COMMANDS
 /tome help                      Command summary
 Chapter IDs: bestiary, armory, quests, atlas, professions, expeditions, economy,
 journal, party, accountnotes. The separate reference module controls QuestieDB access.
+
+ARMORY EQUIPMENT CHECK
+Enable QuestieDB Forever. Open Armory and choose Check Usable Equipment.
+The list uses required character level. At level 20, the window is 18 through
+22 inclusive. Items without a level requirement count as level 1.
+
+All levels combines Now and Soon within this window. Choose Now to see gear for
+your current level or Soon to plan the next two levels. Unverified holds items
+whose requirements the client could not confirm. Check again retries missing
+item data and updates the list after training a new proficiency.
+
+Pick a slot on the left or type a name or item ID and press Enter. Read base
+stats on the right, followed by changes for each possible slot. Gains are green
+with a plus sign and losses are red with a minus sign. A two-handed swap includes
+the other hand where applicable. Hover for the native tooltip. Click to compare
+with your worn items, then follow Item details to see known sources. Back returns
+to the list. Equipment checks never equip an item.
+
+Coverage depends on QuestieDB and the item information available in Forever.
+The figures use numeric item stats. Random rolls, procs, set bonuses and unique
+equipment restrictions may affect the result. Verify requirements in game.
 
 SOURCES AND PRIVACY
 Static = QuestieDB's Forever reference. Live = current public client information.

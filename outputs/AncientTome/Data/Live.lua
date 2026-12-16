@@ -11,11 +11,36 @@ function Live:Item(id)
         return nil
     end
     local e = { key = "item:" .. id, id = id, kind = "item", title = name, level = level, link = link,
-        equip = equip, vendor = vendor, provenance = "live", source = "Client item cache", facts = {}, relations = {} }
+        equip = equip, required = required, subtype = subtype, icon = icon, vendor = vendor, provenance = "live", source = "Client item cache", facts = {}, relations = {} }
     e.facts = { {"Item level", tostring(level)}, {"Required level", tostring(required)}, {"Type", (itemType or "Unknown") .. " / " .. (subtype or "Unknown")},
         {"Vendor sell value", T.Logic:Money(vendor)} }
     e.stats = link and C:Call("C_Item.GetItemStats", link) or nil
     return e
+end
+
+-- A missing or restricted inventory API must not turn into an empty slot.
+function Live:EquippedLink(slot)
+    local occupied
+    if ItemLocation and ItemLocation.CreateFromEquipmentSlot and C:Has("C_Item.DoesItemExist") and C:Has("C_Item.GetItemLink") then
+        local ok, location = pcall(ItemLocation.CreateFromEquipmentSlot, ItemLocation, slot)
+        if ok and location then
+            local exists = C:Call("C_Item.DoesItemExist", location)
+            if exists == false then return nil, true end
+            if exists then
+                occupied = true
+                local link = C:Call("C_Item.GetItemLink", location)
+                if type(link) == "string" then return link, true end
+            end
+        end
+    end
+    if type(GetInventoryItemLink) == "function" then
+        local ok, link = pcall(GetInventoryItemLink, "player", slot)
+        if ok and C:IsSafe(link) then
+            if type(link) == "string" then return link, true end
+            if link == nil and not occupied and not (C:Has("GetInventoryItemID") and C:Call("GetInventoryItemID","player",slot)) then return nil, true end
+        end
+    end
+    return nil, false
 end
 
 function Live:Equipment()
@@ -23,7 +48,7 @@ function Live:Equipment()
     if C:InCombat() then self.dirty.equipment = true; return end
     self.equipment = {}
     for slot = 1, 19 do
-        local link = C:Call("GetInventoryItemLink", "player", slot)
+        local link = self:EquippedLink(slot)
         if type(link) == "string" then
             local id = tonumber(link:match("item:(%d+)"))
             if id then self.equipment[slot] = { id = id, link = link }; self:Item(id) end

@@ -30,7 +30,7 @@ UnitClass=function()return "Mage"end
 UnitGroupRolesAssigned=function()return "DAMAGER"end
 UnitLevel=function()return 10 end
 C_EncounterJournal={GetDungeonEntrancesForMap=function()return{}end,GetEncountersOnMap=function()return{}end}
-load("Core/AreaPlanner.lua");load("Data/Live.lua");load("Data/Bridges.lua");load("Chapters/Catalog.lua");load("Presentation/Knowledge.lua");load("Presentation/AccountNotes.lua");load("Core/Events.lua")
+load("Core/AreaPlanner.lua");load("Data/Live.lua");load("Data/Equipment.lua");load("Data/Bridges.lua");load("Chapters/Catalog.lua");load("Presentation/Knowledge.lua");load("Presentation/Equipment.lua");load("Presentation/AccountNotes.lua");load("Core/Events.lua")
 T.Registry:Initialize();T:CollectInitial()
 check(T.Live.equipment[1].id==900005,"equipment snapshot")
 check(T.Live.quests[900001].title=="Fixture live quest","quest snapshot")
@@ -59,7 +59,7 @@ T.bookmarkButton.scripts.OnClick();check(T.db.bookmarks[#T.db.bookmarks]=="quest
 T:KnowledgeTurn(1);check(T.leaf==2,"long entries paginate")
 T.Logic:Navigate({mode="compare",key="item:900006"})
 local compare=T.Bridges:Compare(900006);local delta=false
-for _,r in ipairs(compare)do if r[1]=="ITEM_MOD_INTELLECT_SHORT"and r[2]=="+3"then delta=true end end
+for _,r in ipairs(compare)do if r[1]=="Intellect"and r[2]=="+3"then delta=true end end
 check(delta,"comparison respects exact stat differences")
 T:ShowFieldGuide();check(T.pages.shown and not T.knowledge.shown,"original guide remains accessible")
 T:GoTo(6,true);check(T.left.noteScroll.shown and T.db.notes.left=="a new note","original notes preserved")

@@ -106,7 +106,9 @@ end
 
 function T:KnowledgeRows(route)
     local rows,title={},"The Compendium"
-    if route.mode=="options" then
+    if route.mode=="equipment" then
+        return {},"Usable Equipment"
+    elseif route.mode=="options" then
         return {},"Tome Options"
     elseif (route.mode=="areas" or route.mode=="areaquests") and self.AreaPlanner then
         return self.AreaPlanner:Rows(route,row)
@@ -135,7 +137,11 @@ function T:KnowledgeRows(route)
         if not R:Enabled(ch.id)then row(rows,"Sealed chapter","Enable this chapter in the scribe's ledger.");return rows,title end
         if ch.id=="accountnotes" then return {},title end
         row(rows,"Within these leaves",ch.intro)
-        if ch.id=="economy" then
+        if ch.id=="armory" then
+            row(rows,"Check Usable Equipment","Find gear within two levels and compare every slot",nil,function()
+                self.Equipment:Open()
+            end)
+        elseif ch.id=="economy" then
             row(rows,"Favorites & price history","Scan your Auction House favorites and browse their prices over time",nil,function()L:Navigate({mode="auctions"})end)
         end
         if ch.id=="quests" or ch.id=="atlas" or ch.id=="expeditions" then
@@ -239,7 +245,8 @@ function T:CreateKnowledge()
     k.search:SetScript("OnEscapePressed",function(b)b:ClearFocus()end)
     local function submit()
         local query=k.search:GetText();k.search:ClearFocus()
-        if L.current.mode=="auctions" then L:Navigate({mode="auctions",query=query,market=L.current.market})
+        if L.current.mode=="equipment" then self.Equipment:Filter("query",query)
+        elseif L.current.mode=="auctions" then L:Navigate({mode="auctions",query=query,market=L.current.market})
         elseif L.current.mode=="areas" or L.current.mode=="areaquests" then L:Navigate({mode="areas",query=query})
         else search(k.filterKind,query,{provenance=k.filterSource,status=k.filterStatus}) end
     end
@@ -308,9 +315,11 @@ function T:RenderKnowledge(refresh)
     end
     local areaMode=route.mode=="areas" or route.mode=="areaquests"
     local auctionMode=route.mode=="auctions" or route.mode=="auctionhistory"
+    local equipmentMode=route.mode=="equipment"
     local shared=route.mode=="chapter" and route.chapter=="accountnotes" and R:Enabled("accountnotes")
-    k.seek.caption:SetText(areaMode and "Seek area >" or auctionMode and "Find item >" or "Seek name >")
-    k.kind:SetShown(not areaMode and not shared and not auctionMode);k.source:SetShown(not areaMode and not shared and not auctionMode);k.status:SetShown(not areaMode and not shared and not auctionMode)
+    k.seek.caption:SetText(areaMode and "Seek area >" or (auctionMode or equipmentMode) and "Find item >" or "Seek name >")
+    local filters=not (areaMode or shared or auctionMode or equipmentMode)
+    k.kind:SetShown(filters);k.source:SetShown(filters);k.status:SetShown(filters)
     k.search:SetShown(not shared and route.mode~="auctionhistory");k.seek:SetShown(not shared and route.mode~="auctionhistory")
     k.search:SetText(route.query or "")
     k.filterKind,k.filterSource,k.filterStatus=route.kind,route.provenance,route.status
@@ -366,9 +375,12 @@ function T:RenderKnowledge(refresh)
     elseif self.options then self.options:Hide()end
     if shared and self.SyncAccountNotes then self:SyncAccountNotes()
     elseif self.CloseAccountNotes then self:CloseAccountNotes()end
+    if equipmentMode then self.Equipment:Show(k,button,label)
+    elseif self.Equipment and self.Equipment.panel then self.Equipment.panel:Hide() end
 end
 
 function T:KnowledgeTurn(direction)
+    if L.current.mode=="equipment" then self.Equipment:Turn(direction);return end
     local maximum=math.max(1,math.ceil(#(self.knowledgePages or {})/2))
     self.leaf=math.max(1,math.min(maximum,(self.leaf or 1)+direction));self:Play("turn");self:RenderKnowledge(true)
 end

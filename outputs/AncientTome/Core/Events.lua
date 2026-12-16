@@ -19,11 +19,15 @@ end
 function T:HandleCompendiumEvent(event,...)
     local first,second,third,fourth,fifth=...
     local live=self.Live
+    if event=="ITEM_DATA_LOAD_RESULT" then self.Equipment:Loaded(first,second)
+    elseif event=="PLAYER_EQUIPMENT_CHANGED" or event=="PLAYER_LEVEL_UP" or event=="PLAYER_ENTERING_WORLD" then
+        self.Equipment:Changed(event)
+    end
     if event=="PLAYER_LOGIN"or event=="PLAYER_ENTERING_WORLD"then
         self:CollectInitial()
         if self.Launcher then self.Launcher:Apply()end
     elseif (event=="DISPLAY_SIZE_CHANGED" or event=="UI_SCALE_CHANGED")and self.Launcher then self.Launcher:Apply();self:SyncOptions()
-    elseif event=="PLAYER_REGEN_ENABLED"then live:Resume();self.Logic:Resume()
+    elseif event=="PLAYER_REGEN_ENABLED"then live:Resume();self.Logic:Resume();self.Equipment:Resume()
     elseif event=="PLAYER_EQUIPMENT_CHANGED"and R:Enabled("armory")then live:Queue("equipment",live.Equipment)
     elseif event=="QUEST_LOG_UPDATE"and R:Enabled("quests")then live:Queue("quests",live.Quests)
     elseif event=="ZONE_CHANGED_NEW_AREA"then
@@ -64,6 +68,7 @@ function T:CompendiumCommand(command,value)
     elseif command=="account" or command=="shared" then route={mode="chapter",chapter="accountnotes"}
     elseif command=="area" then route={mode="areas",query=value}
     elseif command=="auctions" or command=="prices" then route={mode="auctions"}
+    elseif command=="gear" then self.Equipment:Open();return true
     elseif command=="icon"and value=="reset"then self.Launcher:Reset();self:SyncOptions();return true
     elseif command=="index"then route={mode="index"}
     elseif command=="search"then route={mode="search",query=value}
@@ -106,6 +111,7 @@ function T:CompendiumCommand(command,value)
         message("Compendium: /tome index, search <name>, entry <kind:id>, chapter <id>, guide, marks, modules, diagnostics, report.")
         message("/tome account opens shared notes. /tome area <zone or dungeon> gathers destination quests and prerequisite chains.")
         message("/tome auctions opens favorite price history. Visit an auctioneer and click Scan favorites to record prices.")
+        message("/tome gear checks gear within two required levels and compares every slot.")
         message("/tome filter kind=quest min=10 max=20 status=active source=static; /tome place <name>; /tome annotate <text>; /tome capture.")
         return false
     else return false end

@@ -3,13 +3,15 @@
 An illustrated grimoire you can open and browse in game, with linked reference
 pages, personal notes, and a shared account ledger.
 
-Version **0.5.1** targets WoW Forever, interface **16001**.
+Version **0.6.0** targets WoW Forever, interface **16001**.
 
 ## Features
 
 - Weathered book artwork, a cover, chapter tabs, page navigation, and bookmarks.
 - Floating book icon with size, position, visibility, and drag-lock options.
 - Compendium chapters for quests, creatures, items, areas, professions, and more.
+- Armory equipment search with slot filters, item stats, and gains and losses
+  compared with the gear your character is wearing.
 - Item-tooltip annotations for known quest uses, crafting uses, and vendor value.
 - Two scrollable account-wide notes pages for material requests and alt plans.
 - Area quest planning with pickup locations, levels, prerequisite chains, and
@@ -27,7 +29,7 @@ Version **0.5.1** targets WoW Forever, interface **16001**.
 4. Enable Ancient Tome at character selection. Use `/reload` when updating an
    already enabled installation.
 
-For destination quest lists and the full static reference, install the official
+For Armory equipment searches, destination quest lists, and the full static reference, install the official
 [QuestieDB Forever 1.1.11 release](https://github.com/Questie/QuestieDB/releases/tag/v1.1.11)
 separately and enable it. Restart the client after adding a new dependency.
 Shared notes and the original field guide work without QuestieDB. TomTom and
@@ -43,6 +45,7 @@ Left-click the floating book to open it; right-click for options.
 | `/tome options` | Icon and tooltip settings |
 | `/tome account` | Shared notes, also available from the **Shared** tab |
 | `/tome area RFC` | Ragefire Chasm destination search |
+| `/tome gear` | Usable equipment and stat comparisons |
 | `/tome auctions` | Auction House favorites and price history |
 | `/tome search <name>` | Compendium name index |
 | `/tome notes` | Original character-specific notes |
@@ -52,6 +55,14 @@ Shared notes save as you type; WoW writes them to disk on normal logout or
 `/reload`. They are shared by characters on the same WoW account and installation.
 Quest progress remains character-specific. Area plans include all factions and
 classes and do not guarantee quest eligibility or exhaustive server coverage.
+
+Choose **Armory → Check Usable Equipment**. A level 20 character sees gear
+requiring levels 18 through 22. **Now** shows what you can wear today, **Soon**
+shows the next two levels, and **Unverified** holds items with unclear requirements.
+Pick a slot or search by name or item ID. Green numbers show gains and red numbers
+show losses. Hover for the item tooltip or click for a detailed comparison and
+a link to sources. Results depend on the installed QuestieDB catalog and the
+numeric stats Forever provides. Set bonuses and special effects can change the outcome.
 
 For prices, star items in the native Auction House, open **Coin → Favorites &
 price history**, and click **Scan favorites** while the Auction House is open.
@@ -66,8 +77,8 @@ Each item variant keeps up to 240 observations from the last 180 days.
 See [installation and command details](outputs/AncientTome/INSTALL.txt),
 [development notes](outputs/AncientTome/docs/DEVELOPMENT.md), and
 [manual client checks](outputs/AncientTome/docs/CLIENT-ACCEPTANCE.md).
-The build passed 317 simulated checks, including a favorites scan with blank
-realm names. Live Auction House verification remains pending.
+The automated checks simulate character and item data, book controls, and
+Auction House events. Live Armory and Auction House verification remains pending.
 
 ## Source and licensing
 

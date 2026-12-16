@@ -100,27 +100,8 @@ function B:CaptureJournalLoot()
     R:Invalidate();return found
 end
 
-local equipSlots = { INVTYPE_HEAD={1},INVTYPE_NECK={2},INVTYPE_SHOULDER={3},INVTYPE_CHEST={5},INVTYPE_ROBE={5},INVTYPE_WAIST={6},INVTYPE_LEGS={7},INVTYPE_FEET={8},INVTYPE_WRIST={9},INVTYPE_HAND={10},INVTYPE_FINGER={11,12},INVTYPE_TRINKET={13,14},INVTYPE_CLOAK={15},INVTYPE_WEAPON={16,17},INVTYPE_2HWEAPON={16},INVTYPE_WEAPONMAINHAND={16},INVTYPE_WEAPONOFFHAND={17},INVTYPE_SHIELD={17},INVTYPE_HOLDABLE={17},INVTYPE_RANGED={18},INVTYPE_RANGEDRIGHT={18},INVTYPE_THROWN={18} }
 function B:Compare(id)
     local candidate = T.Live:Item(id)
-    local rows = {}
     if not candidate then return {{"Comparison","Item details are loading or unavailable."}} end
-    for _, slot in ipairs(equipSlots[candidate.equip] or {}) do
-        local equipped = T.Live.equipment[slot]
-        if equipped then
-            local old = T.Live:Item(equipped.id)
-            -- Query the exact equipped link so enchants/random suffixes are retained.
-            local stats = C:Call("C_Item.GetItemStats",equipped.link)
-            rows[#rows+1]={"Compared with slot "..slot, old and old.title or equipped.link, key="item:"..equipped.id}
-            if candidate.level and old and old.level then rows[#rows+1]={"Item level difference",string.format("%+d",candidate.level-old.level)} end
-            local keys={}; for key in pairs(candidate.stats or {}) do keys[key]=true end;for key in pairs(stats or {}) do keys[key]=true end
-            local sorted={};for key in pairs(keys)do sorted[#sorted+1]=key end;table.sort(sorted)
-            for _,key in ipairs(sorted)do
-                local delta=((candidate.stats or {})[key] or 0)-((stats or {})[key] or 0)
-                if delta~=0 then rows[#rows+1]={_G[key] or key,string.format("%+g",delta)} end
-            end
-        else rows[#rows+1]={"Equipment slot "..slot,"Empty"} end
-    end
-    rows[#rows+1]={"Interpretation","Base candidate versus equipped item. These differences are not a class-weighted upgrade score; usability, set bonuses and unique effects require your judgment."}
-    return rows
+    return T.Equipment:Comparison(candidate)
 end

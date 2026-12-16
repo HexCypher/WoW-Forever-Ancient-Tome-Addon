@@ -48,7 +48,7 @@ compatibility certification. See CLIENT-ACCEPTANCE.md for observed live coverage
 | Chapter | Implemented | Unavailable or still gated |
 |---|---|---|
 | Bestiary | Source levels, locations, quests, reverse loot/vendor links | Health, abilities, drop probabilities |
-| Armory | Items, sources, equipped links, stat deltas, higher-level candidates | Class scoring, set effects, reliable usability rankings |
+| Armory | Required-level search, slot and readiness filters, equipped links, stat changes and sources | Class scoring, set effects, random rolls and some restrictions |
 | Quests | Chains/prerequisites, objectives, givers, rewards, live completion | Provider omissions, complete eligibility evaluation |
 | Atlas | Source regions/entrances, discoveries, personal points, waypoints | Transportation graph and travel times |
 | Professions | Observed recipes, ingredients/output links, estimated costs | Trainers and unobserved profession catalogs |
@@ -187,3 +187,22 @@ and confirmed deletion. Original art and prior functionality pass their checks.
 Native API/UI semantics were checked against the Forever export (SOURCES.md).
 Live Auction House requests, price matching and chart appearance still require
 the user's manual client acceptance; no in-game scan was performed here.
+
+## 0.6.0 Armory
+
+`Data/Equipment.lua` reads QuestieDB item IDs in slices. The shortlist uses
+item classes 2 and 4 and an inclusive required-level window. The client supplies
+the final level, slot, player eligibility and stat tables. The job shares the
+book's cancellation and combat pause logic. The request queue holds at most 48
+outstanding item loads. The active character's results stay in memory only.
+
+`Presentation/Equipment.lua` keeps the slot selector on the left page. The right
+page measures a small pool of visible rows on demand. Each item appears once in
+the all-slots list. Stat comparisons use each eligible slot separately and include
+both hands for swaps that displace a two-handed item or replace both hands.
+
+Run `node work/validate-compendium.cjs` to check Lua 5.1 parsing, assets, and
+simulated behavior including `work/equipment-tests.lua`. A separate read-only
+check of the installed QuestieDB 1.1.11 metadata examined 23,978 IDs per level.
+The level 20 shortlist contained 634 records before applying client restrictions.
+Live eligibility, tooltip content, layout and timing still need in-game checks.

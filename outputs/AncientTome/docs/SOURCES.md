@@ -141,3 +141,12 @@ describe the removal of realm information. The scanner reads the public
 for PvP, RP and Hardcore, including the combination of RP and PvP. Missing
 rule answers leave the market unidentified. The scanner can then store prices
 on the current character without guessing a shared market.
+
+## 0.6.0 equipment comparison
+
+The separately installed [QuestieDB Forever](https://github.com/Questie/QuestieDB/releases/tag/v1.1.11)
+provides item IDs, classes and required levels through its public Item API.
+The [Forever UI reference](https://github.com/reckhou/WoWBlzCode) was used to
+check item loading, player eligibility, inventory and tooltip signatures.
+Ancient Tome requests the live item links and numeric stats from the game.
+No item catalog or client artwork is included in this feature.
