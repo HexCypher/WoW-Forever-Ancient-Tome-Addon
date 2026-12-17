@@ -3,7 +3,7 @@
 An illustrated grimoire you can open and browse in game, with linked reference
 pages, personal notes, and a shared account ledger.
 
-Version **0.7.0** targets WoW Forever, interface **16001**.
+Version **0.8.0** targets WoW Forever, interface **16001**.
 
 ## Features
 
@@ -13,7 +13,8 @@ Version **0.7.0** targets WoW Forever, interface **16001**.
 - Compendium chapters for quests, creatures, items, areas, professions, and more.
 - Armory equipment search with slot filters, item stats, and gains and losses
   compared with the gear your character is wearing.
-- Item-tooltip annotations for known quest uses, crafting uses, and vendor value.
+- Item tooltips with quest uses, crafting uses, vendor value and the latest
+  Auction Ledger price with its age.
 - Two scrollable account-wide notes pages for material requests and alt plans.
 - Area quest planning with pickup locations, levels, prerequisite chains, and
   the current character's progress. Search a dungeon or zone, such as RFC.
@@ -81,6 +82,12 @@ realm name, characters in the same region, ruleset, and faction share a history.
 If the region or ruleset is unavailable too, the ledger saves those scans under
 **This character only**. Earlier histories remain available under **Market**.
 Each item variant keeps up to 240 observations from the last 180 days.
+
+Hover a tracked item to see the **Auction Ledger** price and how long ago it
+was recorded. The tooltip uses your character's current market, even when
+you're browsing a different market in the book. If the latest scan found no
+listings, the tooltip says so. You can turn this line off under **Options →
+Item Annotations → Auction Ledger price and age**.
 
 See [installation and command details](outputs/AncientTome/INSTALL.txt),
 [development notes](outputs/AncientTome/docs/DEVELOPMENT.md), and

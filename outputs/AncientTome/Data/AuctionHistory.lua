@@ -273,6 +273,7 @@ function A:Record(market,rows,at)
         else skipped=skipped+1 end
     end
     shelf.lastScan=at
+    self.tooltipIndex=nil
     return saved,skipped>0 and (skipped.." new items skipped: history is limited to 250 variants per market.") or nil
 end
 
@@ -317,20 +318,103 @@ function A:OnEvent(event,...)
     end
 end
 
+local function observation(sample,cutoff,now)
+    if type(sample)~="table" or not C:IsSafe(sample) or not integer(sample.at,1,9007199254740991)
+        or sample.at<cutoff or sample.at>now then return end
+    local gap=sample.status=="unlisted" or sample.status=="unknown"
+    if not gap and not integer(sample.price,1,9007199254740991) then return end
+    return {at=sample.at,price=not gap and sample.price or nil,status=sample.status,
+        quantity=integer(sample.quantity,0,9007199254740991) and sample.quantity or nil}
+end
+
 function A:Samples(entry,days,now)
     now=now or C:Now()
     local result={};local cutoff=now-(days or self.maxDays)*86400
     for _,sample in ipairs(type(entry.samples)=="table" and entry.samples or {})do
-        if C:IsSafe(sample) and type(sample)=="table" and integer(sample.at,1,9007199254740991) and sample.at>=cutoff and sample.at<=now then
-            local priced=sample.status~="unlisted" and sample.status~="unknown" and integer(sample.price,1,9007199254740991)
-            if priced or sample.status=="unlisted" or sample.status=="unknown" then
-                result[#result+1]={at=sample.at,price=priced and sample.price or nil,status=sample.status,
-                    quantity=integer(sample.quantity,0,9007199254740991) and sample.quantity or nil}
-            end
-        end
+        local point=observation(sample,cutoff,now)
+        if point then result[#result+1]=point end
     end
     table.sort(result,function(a,b)return a.at<b.at end)
     return result
+end
+
+-- Build once per market/scan. Ordinary hovers can skip all variant resolution
+-- for items the player has never tracked. This index is never saved.
+local function tooltipVariants(self,items,id)
+    local index=self.tooltipIndex
+    if not index or index.items~=items then
+        index={items=items}
+        for savedKey,entry in pairs(items) do
+            if type(entry)=="table" then
+                local key,parts=self:Key(entry.key)
+                if key and key==savedKey then
+                    local variants=index[parts.itemID] or {}
+                    variants[#variants+1]=entry
+                    index[parts.itemID]=variants
+                end
+            end
+        end
+        self.tooltipIndex=index
+    end
+    return index[id]
+end
+
+local function tooltipEntry(self,items,id,level,link,guid)
+    local variants=tooltipVariants(self,items,id)
+    if not variants then return end
+    -- Owned items can supply the exact native key without an auction query.
+    if type(guid)=="string" and guid~="" and C:Has("C_Item.GetItemLocation")
+        and C:Has("C_AuctionHouse.GetItemKeyFromItem") then
+        local location=C:Call("C_Item.GetItemLocation",guid)
+        if location then
+            local key,parts=self:Key(C:Call("C_AuctionHouse.GetItemKeyFromItem",location))
+            if key then
+                if parts.itemID==id then return items[key] end
+                return
+            end
+        end
+    end
+    -- Merchant and chat links have no inventory location. The suffix follows
+    -- the enchant and four gem fields. Preserve the sign on random variants.
+    local suffix=0
+    if type(link)=="string" and link~="" then
+        local linked=link:match("item:(%d+)")
+        if tonumber(linked)~=id then return end
+        local raw=link:match("item:%d+:[^:|]*:[^:|]*:[^:|]*:[^:|]*:[^:|]*:([^:|]*)")
+        if raw and raw~="" then suffix=tonumber(raw);if not suffix then return end end
+        if C:Has("C_Item.GetDetailedItemLevelInfo") then
+            local actual=C:Call("C_Item.GetDetailedItemLevelInfo",link)
+            if integer(actual,1,100000) then level=actual end
+        end
+    end
+    local match
+    for _,entry in ipairs(variants) do
+        local key=entry.key
+        if (key.itemSuffix or 0)==suffix and (key.battlePetSpeciesID or 0)==0 then
+            local itemLevel=key.itemLevel or 0
+            if integer(level,1,100000) and itemLevel==level then return entry end
+            if itemLevel==0 or not integer(level,1,100000) then
+                if match then return end -- no evidence to choose between levels
+                match=entry
+            end
+        end
+    end
+    return match
+end
+
+function A:TooltipSample(id,level,link,guid)
+    if not R:Enabled("economy") or C:InCombat() then return end
+    local shelf=self:Store(self:Market())
+    if not shelf then return end
+    local entry=tooltipEntry(self,shelf.items,id,level,link,guid)
+    if not entry or type(entry.samples)~="table" then return end
+    local now=C:Now()
+    -- Record appends in time order. Do not sort a whole chart on mouseover
+    -- or substitute an older price when the last scan found no listings.
+    for i=#entry.samples,1,-1 do
+        local point=observation(entry.samples[i],now-self.maxDays*86400,now)
+        if point then return point,now-point.at end
+    end
 end
 
 function A:Stats(samples)
@@ -350,6 +434,7 @@ end
 function A:Forget(market,id)
     local shelf=self:Store(market)
     if shelf then
+        self.tooltipIndex=nil
         shelf.items[id]=nil
         if not next(shelf.items)then marketStorage(market)[market]=nil end
     end

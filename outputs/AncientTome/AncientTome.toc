@@ -2,7 +2,7 @@
 ## Title: Ancient Tome
 ## Notes: A linked knowledge compendium and weathered field journal for Forever.
 ## Author: Codex
-## Version: 0.7.0
+## Version: 0.8.0
 ## SavedVariables: AncientTomeAccount
 ## SavedVariablesPerCharacter: AncientTomeDB
 ## OptionalDeps: QuestieDB, TomTom, Auctionator

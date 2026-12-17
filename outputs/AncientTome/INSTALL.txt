@@ -1,4 +1,4 @@
-ANCIENT TOME 0.7.0 — THE WAYFARER'S GRIMOIRE
+ANCIENT TOME 0.8.0 — THE WAYFARER'S GRIMOIRE
 World of Warcraft: Forever | Interface 16001
 
 INSTALL
@@ -134,13 +134,18 @@ The Options link in the open compendium and /tome options open the same section.
 /tome icon reset restores a hidden or misplaced launcher.
 
 ITEM TOOLTIPS
-Known uses appear below ordinary bag, inventory, merchant and chat-link item
-information: quest use, crafting professions, and vendor sell value per item.
+Bag, inventory, merchant and chat-link item tooltips can show quest uses,
+crafting professions, vendor sell value and your latest Auction Ledger price.
 A recipe source index is included; no additional addon is needed for crafting
 labels. Quest relationships use the already optional QuestieDB. Your observed
 profession recipes supplement the index. Unknown facts are not invented.
-Example format: Tome uses: Quest item, Cooking / Vendor sell: 2s each.
-That is a format example; each real item's price and uses come from its own data.
+After scanning favorites in Coin, hover an item to see the last recorded
+minimum and its age, even away from the Auction House. The line follows the
+current character's market and is separate from the vendor value. If the last
+scan returned no listings or an unavailable price, the line shows that status.
+Items without matching history have no Auction Ledger line.
+Options -> Item Annotations -> Auction Ledger price and age controls this line.
+The switch is on by default for characters with annotations and Coin enabled.
 Re-hover after changing options. Annotations skip combat and restricted values.
 The bundled crafting reference covers 588 materials from a pinned Forever source;
 it is not exhaustive and may lag newer recipes. Full source/license details are

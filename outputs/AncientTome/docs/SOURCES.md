@@ -164,3 +164,12 @@ takes priority.
 The Capitals texture contains seven typeset ornaments. The panel borders,
 leaves, color washes and gold detailing are drawn by the build script. The
 letterforms use Old English Text MT installed on the build machine.
+
+## 0.8.0 Auction Ledger tooltips
+
+Prices come from the existing saved favorites scans for the active market.
+The [tooltip data fields](https://warcraft.wiki.gg/wiki/Struct_TooltipData)
+provide an item ID and, when available, a GUID or hyperlink. The native
+inventory key can identify an owned item. For other links the addon reads
+the signed [item suffix](https://warcraft.wiki.gg/wiki/ItemLink) and checks
+the level against the stored variants. Hovering never sends a market search.

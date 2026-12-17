@@ -33,7 +33,7 @@ function P:Initialize(account)
     icon.x=bounded(icon.x,.90,0,1);icon.y=bounded(icon.y,.30,0,1)
     icon.shown=icon.shown~=false;icon.locked=icon.locked==true
     db.itemTooltip=type(db.itemTooltip)=="table" and db.itemTooltip or {}
-    for _,key in ipairs({"enabled","quests","crafting","vendor"}) do db.itemTooltip[key]=db.itemTooltip[key]~=false end
+    for _,key in ipairs({"enabled","quests","crafting","vendor","auction"}) do db.itemTooltip[key]=db.itemTooltip[key]~=false end
     self.count = 0
     for _ in pairs(db.discoveries) do self.count = self.count + 1 end
     return account

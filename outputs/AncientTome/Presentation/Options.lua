@@ -45,12 +45,13 @@ function T:CreateOptions()
     local reset=CreateFrame("Button",nil,f);reset:SetPoint("TOPLEFT",f,"TOPLEFT",140,-493);reset:SetSize(290,28)
     label(reset,"Restore icon size and position",0,4,290,13)
     reset:SetScript("OnClick",function()self.Launcher:Reset();self:SyncOptions()end);f.reset=reset
-    local options={{"enabled","Show item-use annotations"},{"quests","Quest uses"},{"crafting","Crafting professions"},{"vendor","Vendor sell value (each)"}}
+    local options={{"enabled","Show item annotations"},{"quests","Quest uses"},{"crafting","Crafting professions"},
+        {"vendor","Vendor sell value (each)"},{"auction","Auction Ledger price and age"}}
     for i,row in ipairs(options)do
         local key=row[1]
-        add(key,toggle(f,row[2],570,222+(i-1)*48,function()return self.db.itemTooltip[key]end,function(v)self.db.itemTooltip[key]=v end))
+        add(key,toggle(f,row[2],570,222+(i-1)*38,function()return self.db.itemTooltip[key]end,function(v)self.db.itemTooltip[key]=v end))
     end
-    local hint=label(f,"Known uses appear beneath an item's normal tooltip.\n\nQuestieDB supplies quest references. Profession uses include the bundled Forever index and your observed recipes.\n\nRe-hover an item after changing these options.",570,420,290,12);hint:SetHeight(104)
+    local hint=label(f,"Scan favorites in Coin to save prices for this market. Hover again to see changes.\n\nQuestieDB supplies quest uses. Crafting uses come from the index and your recipes.",570,417,290,12);hint:SetHeight(107)
     self:SyncOptions()
 end
 

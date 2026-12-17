@@ -6,11 +6,12 @@ local function validID(id)
     return C:IsSafe(id) and type(id)=="number" and id>0 and id<math.huge and id==math.floor(id)
 end
 local function field(container,key)
-    -- Read only the public item ID, not restricted text/values elsewhere in tooltip data.
+    -- Read individual public identity fields without traversing tooltip text.
     if issecretvalue and issecretvalue(container) then return nil end
     if type(container)~="table" or (canaccesstable and not canaccesstable(container)) then return nil end
     local value=container[key]
     if C:IsSafe(value) then return value end
+    return nil,true
 end
 
 function U:ForgetRecipe(key)
@@ -75,7 +76,7 @@ function U:QuestUses(id)
     return needed,begins
 end
 
-function U:Money(copper)
+function U:Money(copper,omitUnit)
     if type(copper)~="number" or copper~=copper or copper<0 or copper==math.huge then return nil end
     copper=math.floor(copper)
     if copper==0 then return "No sell value"end
@@ -83,13 +84,31 @@ function U:Money(copper)
     if copper>=10000 then values[#values+1]=math.floor(copper/10000).."g"end
     if math.floor(copper/100)%100>0 then values[#values+1]=(math.floor(copper/100)%100).."s"end
     if copper%100>0 then values[#values+1]=(copper%100).."c"end
-    return table.concat(values," ").." each"
+    return table.concat(values," ")..(omitUnit and "" or " each")
 end
 
-function U:Summary(id)
+local function ageText(seconds)
+    if seconds<60 then return "just now" end
+    if seconds<3600 then return math.floor(seconds/60).."m ago" end
+    if seconds<86400 then return math.floor(seconds/3600).."h ago" end
+    return math.floor(seconds/86400).."d ago"
+end
+
+function U:AuctionLine(id,level,data)
+    local link,restricted=field(data,"hyperlink")
+    if restricted then return end
+    local guid=field(data,"guid")
+    local sample,age=T.AuctionHistory:TooltipSample(id,level,link,guid)
+    if not sample then return end
+    local value=sample.price and self:Money(sample.price,true)
+        or (sample.status=="unlisted" and "No listings" or "Price unavailable")
+    return "Auction Ledger: "..value.." ("..ageText(age)..")"
+end
+
+function U:Summary(id,data)
     local settings=T.db.itemTooltip
     if not settings.enabled or not validID(id) or C:InCombat()then return {}end
-    local _,_,_,_,_,_,_,_,_,_,sellPrice,classID=C:Call("C_Item.GetItemInfo",id)
+    local _,_,_,level,_,_,_,_,_,_,sellPrice,classID=C:Call("C_Item.GetItemInfo",id)
     local parts={}
     if settings.quests then
         local needed,starts=self:QuestUses(id)
@@ -107,6 +126,10 @@ function U:Summary(id)
         local value=self:Money(sellPrice)
         if value then lines[#lines+1]="Vendor sell: "..value end
     end
+    if settings.auction and T.AuctionHistory then
+        local ok,line=C:Guard("tooltip-auction",self.AuctionLine,self,id,level,data)
+        if ok and line then lines[#lines+1]=line end
+    end
     return lines
 end
 
@@ -123,7 +146,7 @@ function U:OnItem(tooltip,data)
         local existing=fs and fs:GetText()
         if C:IsSafe(existing)and existing==mark.text then return end
     end
-    local lines=self:Summary(id)
+    local lines=self:Summary(id,data)
     if #lines==0 then return end
     for _,line in ipairs(lines)do tooltip:AddLine(C:Plain(line),.83,.72,.48,true)end
     local count=tooltip:NumLines()

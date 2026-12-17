@@ -126,3 +126,16 @@ Live confirmation is pending.
    progress filters survive. Compare Horde and Alliance results for RFC.
 4. Reload the UI and verify the two settings independently. Try another
    character and confirm its own choices are retained.
+
+## 0.8.0 Auction Ledger tooltips
+
+Live confirmation is pending.
+
+1. Scan favorites at the Auction House and note a minimum price in Coin.
+   Close the Auction House and hover that item in a bag and through a chat link.
+   Compare the price with the recorded amount and check the age.
+2. Check an untracked item, a different variant and an item with no listings.
+   Verify a missing price never appears as a zero or a vendor value.
+3. Turn off Auction Ledger price and age under Item Annotations. Re-hover the
+   item and confirm other enabled annotations remain. Reload and check the
+   setting persists. Turn the option back on to restore the line.
