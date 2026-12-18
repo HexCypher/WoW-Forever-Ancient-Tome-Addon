@@ -3,7 +3,7 @@
 An illustrated grimoire you can open and browse in game, with linked reference
 pages, personal notes, and a shared account ledger.
 
-Version **0.8.0** targets WoW Forever, interface **16001**.
+Version **0.9.0** targets WoW Forever, interface **16001**.
 
 ## Features
 
@@ -18,6 +18,8 @@ Version **0.8.0** targets WoW Forever, interface **16001**.
 - Two scrollable account-wide notes pages for material requests and alt plans.
 - Area quest planning with pickup locations, levels, prerequisite chains, and
   the current character's progress. Search a dungeon or zone, such as RFC.
+- Atlas loot pages with Rare or better drops and quest rewards for 28 dungeon
+  groups. Search by item, boss, chest or quest, then follow the source links.
 - Auction House favorites scans with saved prices, availability, dated history,
   and charts under the **Coin** tab. No Auctionator dependency for this feature.
 
@@ -31,7 +33,7 @@ Version **0.8.0** targets WoW Forever, interface **16001**.
 4. Enable Ancient Tome at character selection. Use `/reload` when updating an
    already enabled installation.
 
-For Armory equipment searches, destination quest lists, and the full static reference, install the official
+For dungeon loot, Armory equipment searches, destination quest lists and the full static reference, install the official
 [QuestieDB Forever 1.1.11 release](https://github.com/Questie/QuestieDB/releases/tag/v1.1.11)
 separately and enable it. Restart the client after adding a new dependency.
 Shared notes and the original field guide work without QuestieDB. TomTom and
@@ -47,6 +49,7 @@ Left-click the floating book to open it; right-click for options.
 | `/tome options` | Icon and tooltip settings |
 | `/tome account` | Shared notes, also available from the **Shared** tab |
 | `/tome area RFC` | Ragefire Chasm destination search |
+| `/tome loot` or `/tome loot RFC` | Atlas dungeon directory or a matching dungeon list |
 | `/tome gear` | Usable equipment and stat comparisons |
 | `/tome auctions` | Auction House favorites and price history |
 | `/tome search <name>` | Compendium name index |
@@ -64,6 +67,18 @@ and drops. **Both factions** also includes entries with unknown affiliation.
 Gear labels identify a tooltip restriction or the sources recorded by QuestieDB.
 A faction vendor or quest reward does not necessarily restrict who can wear it.
 Area plans follow the quest filter. Class, race and other requirements still apply.
+
+Choose **Atlas → Dungeon loot**, select a dungeon, and use **All**, **Drops**
+or **Rewards**. Search by name, item ID or source. For example, choose
+**The Deadmines** and search for **VanCleef**. Hover for an item tooltip.
+Click an item for its sources, then use **Back** to return to the list.
+The list covers both factions and all classes. An asterisk marks a
+[player-reported drop](outputs/AncientTome/REPORTED-DROPS-LICENSE.txt).
+
+The client checks quality as you browse. The first lookup builds the source
+index and can take a few seconds. If item data is missing, click the retry
+line. Coverage depends on recorded dungeon locations, sources and player
+reports. Missing or outdated records can leave gaps.
 
 Choose **Armory → Check Usable Equipment**. A level 20 character sees gear
 requiring levels 18 through 22. **Now** shows what you can wear today, **Soon**
@@ -93,7 +108,7 @@ See [installation and command details](outputs/AncientTome/INSTALL.txt),
 [development notes](outputs/AncientTome/docs/DEVELOPMENT.md), and
 [manual client checks](outputs/AncientTome/docs/CLIENT-ACCEPTANCE.md).
 The automated checks simulate character and item data, book controls, and
-Auction House events. Live Armory and Auction House verification remains pending.
+Auction House events. Live dungeon loot, Armory and Auction House checks are pending.
 
 ## Source and licensing
 

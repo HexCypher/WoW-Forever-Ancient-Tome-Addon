@@ -41,6 +41,12 @@ local function search(kind,query,extras)
 end
 
 function T:EntityRows(entity, rows, route)
+    local lootSources
+    if entity.kind=="area" or entity.kind=="dungeon" then
+        self.DungeonLoot:Link(rows,row,entity.id)
+    elseif entity.kind=="item" and route.lootArea then
+        lootSources=self.DungeonLoot:SourceRows(rows,row,route.lootArea,entity.id)
+    end
     row(rows,"Source",(entity.provenance or "unknown").." / "..(entity.source or "Unknown"))
     row(rows,"Reference",entity.key)
     if (entity.kind=="area" or entity.kind=="dungeon") and self.AreaPlanner then
@@ -79,7 +85,11 @@ function T:EntityRows(entity, rows, route)
         local position=place
         row(rows,"Location / click to mark",detail,nil,function()local _,message=self.Bridges:Waypoint(position,entity.title);self:Notice(message)end)
     end
-    for _,edge in ipairs(entity.relations or {})do link(rows,edge.relation,edge.key,edge.detail)end
+    for _,edge in ipairs(entity.relations or {})do
+        local duplicate=lootSources and lootSources[edge.key] and
+            (edge.relation=="Dropped by" or edge.relation=="Found in object" or edge.relation=="Reward from")
+        if not duplicate then link(rows,edge.relation,edge.key,edge.detail) end
+    end
     if (entity.kind=="quest" or entity.kind=="npc")and R:Available(self.QuestieProvider)then
         if self.relatedKey~=entity.key then
             self.relatedKey=entity.key;self.related=nil;self.relatedLoading=false
@@ -110,6 +120,8 @@ function T:KnowledgeRows(route)
         return {},"Usable Equipment"
     elseif route.mode=="options" then
         return {},"Tome Options"
+    elseif route.mode=="dungeons" or route.mode=="dungeonloot" then
+        return self.DungeonLoot:Rows(route,row)
     elseif (route.mode=="areas" or route.mode=="areaquests") and self.AreaPlanner then
         return self.AreaPlanner:Rows(route,row)
     elseif (route.mode=="auctions" or route.mode=="auctionhistory") and self.AuctionHistory then
@@ -137,7 +149,11 @@ function T:KnowledgeRows(route)
         if not R:Enabled(ch.id)then row(rows,"Sealed chapter","Enable this chapter in the scribe's ledger.");return rows,title end
         if ch.id=="accountnotes" then return {},title end
         row(rows,"Within these leaves",ch.intro)
-        if ch.id=="armory" then
+        if ch.id=="atlas" then
+            row(rows,"Dungeon loot","Browse Rare or better drops and quest rewards by dungeon",nil,function()
+                L:Navigate({mode="dungeons"})
+            end)
+        elseif ch.id=="armory" then
             row(rows,"Check Usable Equipment","Find gear within two levels and compare every slot",nil,function()
                 self.Equipment:Open()
             end)
@@ -193,6 +209,7 @@ function T:KnowledgeRows(route)
         end
     elseif route.mode=="entity"or route.mode=="compare"then
         local entity=R:Get(route.key)
+        if not entity and route.lootArea then entity=self.DungeonLoot:FallbackItem(route.lootArea,route.key) end
         if not entity then title="An Unwritten Leaf";row(rows,route.key or "Missing reference","This source is unavailable, or it has no record of this identifier.")
         else
             title=entity.title
@@ -249,6 +266,8 @@ function T:CreateKnowledge()
     local function submit()
         local query=k.search:GetText();k.search:ClearFocus()
         if L.current.mode=="equipment" then self.Equipment:Filter("query",query)
+        elseif L.current.mode=="dungeons" or L.current.mode=="dungeonloot" then
+            L.current.query=query;self.leaf=1;self:RenderKnowledge(true)
         elseif L.current.mode=="auctions" then L:Navigate({mode="auctions",query=query,market=L.current.market})
         elseif L.current.mode=="areas" or L.current.mode=="areaquests" then L:Navigate({mode="areas",query=query})
         else search(k.filterKind,query,{provenance=k.filterSource,status=k.filterStatus}) end
@@ -313,6 +332,7 @@ function T:RenderKnowledge(refresh)
     local k,route=self.knowledge,L.current
     if self.visibleRoute~=route then
         self.visibleRoute=route;self.leaf=1;self.relatedKey=nil;self.relatedLoading=false;k.notice:SetText("")
+        if route.mode=="dungeonloot" or route.mode=="dungeons" then self.leaf=route.lootLeaf or 1 end
         self.planRoute=nil
         if self.CloseAccountNotes then self:CloseAccountNotes()end
     end
@@ -320,8 +340,10 @@ function T:RenderKnowledge(refresh)
     local auctionMode=route.mode=="auctions" or route.mode=="auctionhistory"
     local equipmentMode=route.mode=="equipment"
     local shared=route.mode=="chapter" and route.chapter=="accountnotes" and R:Enabled("accountnotes")
-    k.seek.caption:SetText(areaMode and "Seek area >" or (auctionMode or equipmentMode) and "Find item >" or "Seek name >")
-    local filters=not (areaMode or shared or auctionMode or equipmentMode)
+    local lootMode=route.mode=="dungeons" or route.mode=="dungeonloot"
+    k.seek.caption:SetText(route.mode=="dungeons" and "Dungeon >" or route.mode=="dungeonloot" and "Find loot >"
+        or areaMode and "Seek area >" or (auctionMode or equipmentMode) and "Find item >" or "Seek name >")
+    local filters=not (areaMode or shared or auctionMode or equipmentMode or lootMode)
     k.kind:SetShown(filters);k.source:SetShown(filters);k.status:SetShown(filters)
     k.search:SetShown(not shared and route.mode~="auctionhistory");k.seek:SetShown(not shared and route.mode~="auctionhistory")
     if not refresh or not k.search:HasFocus() then k.search:SetText(route.query or "") end
@@ -332,7 +354,10 @@ function T:RenderKnowledge(refresh)
     local rows,title=self:KnowledgeRows(route)
     local pages,used={{}},0
     for _,r in ipairs(rows)do
-        local caption=text(r.title).."\n"..r.body
+        local heading=text(r.title)
+        if r.titleColor then heading="|cff"..r.titleColor..heading.."|r" end
+        local caption=heading.."\n"..r.body
+        k.measure:SetWidth(r.loot and 252 or 290)
         k.measure:SetText(caption)
         local height=r.chart and 212 or math.min(280,math.max(37,k.measure:GetStringHeight()+14))
         if used+height>300 and #pages[#pages]>0 then pages[#pages+1]={};used=0 end
@@ -352,15 +377,25 @@ function T:RenderKnowledge(refresh)
             if not b then b=button(k,"",0,0,290,function()end);k.buttons[cursor]=b end
             local entry=r
             b:ClearAllPoints();b:SetPoint("TOPLEFT",k,"TOPLEFT",side==1 and 140 or 570,-r.y);b:SetSize(290,r.height)
-            b.caption:SetSize(290,r.height-4);b.caption:SetText(r.caption);b.caption:SetTextColor(unpack((r.key or r.action) and muted or ink))
+            b.caption:ClearAllPoints();b.caption:SetPoint("TOPLEFT",b,"TOPLEFT",r.loot and 38 or 0,-4)
+            b.caption:SetSize(r.loot and 252 or 290,r.height-4);b.caption:SetText(r.caption);b.caption:SetTextColor(unpack((r.key or r.action) and muted or ink))
+            if r.loot then self.DungeonLoot:Icon(b,r.loot)
+            elseif b.lootIcon then b.lootIcon:Hide() end
             if r.chart and self.AuctionHistory then self.AuctionHistory:DrawChart(b,r.chart)
             elseif b.auctionChart then b.auctionChart:Hide()end
             b:SetScript("OnClick",function()
-                if entry.key then L:Navigate({mode="entity",key=entry.key})elseif entry.action then C:Guard("leaf-action",entry.action)end
+                if lootMode then route.lootLeaf=self.leaf end
+                if entry.key then L:Navigate({mode="entity",key=entry.key,lootArea=entry.loot and route.area})
+                elseif entry.action then C:Guard("leaf-action",entry.action)end
             end)
             b:SetScript("OnEnter",function()
                 if entry.key or entry.action then b.caption:SetTextColor(.65,.31,.09)end
-                GameTooltip:SetOwner(b,"ANCHOR_RIGHT");GameTooltip:SetText(text(entry.title),.9,.76,.47)
+                GameTooltip:SetOwner(b,"ANCHOR_RIGHT")
+                if entry.loot and GameTooltip.SetHyperlink and not C:InCombat()
+                    and pcall(GameTooltip.SetHyperlink,GameTooltip,entry.loot.link) then
+                    GameTooltip:Show();return
+                end
+                GameTooltip:SetText(text(entry.title),.9,.76,.47)
                 GameTooltip:AddLine(entry.full,.9,.86,.77,true)
                 if entry.key then GameTooltip:AddLine(entry.key.." / click to follow this reference",.8,.7,.5,true)end
                 GameTooltip:Show()
@@ -381,6 +416,7 @@ function T:RenderKnowledge(refresh)
     if shared and self.SyncAccountNotes then self:SyncAccountNotes()
     elseif self.CloseAccountNotes then self:CloseAccountNotes()end
     self:SyncFactionPicker(k,button,label)
+    self.DungeonLoot:Sync(k,button)
     if equipmentMode then self.Equipment:Show(k,button,label)
     elseif self.Equipment and self.Equipment.panel then self.Equipment.panel:Hide() end
 end

@@ -139,3 +139,21 @@ Live confirmation is pending.
 3. Turn off Auction Ledger price and age under Item Annotations. Re-hover the
    item and confirm other enabled annotations remain. Reload and check the
    setting persists. Turn the option back on to restore the line.
+
+## 0.9.0 Atlas dungeon loot
+
+Live confirmation is pending. Enable QuestieDB Forever and Ancient Tome.
+
+1. Open Atlas → Dungeon loot, pick The Deadmines and let the first scan finish.
+   Search for VanCleef under Drops. Inspect Cruel Barb and follow its source.
+   Back should restore the search. Check for blue or higher quality in the
+   native tooltip and verify the Tunic of Westfall under Rewards.
+2. Clear the search. Compare All, Drops and Rewards. Each item should appear
+   once per list. Look for faction labels, reported drops marked with an
+   asterisk, and links to all sources for a shared item.
+3. Open `/tome loot RFC`, then try a Dire Maul wing from a dungeon entry and
+   The Shaper's Terrace from its quest plan. Compare their items with known
+   drops. Check that a different dungeon's sources never linger.
+4. Navigate away during a scan, return, and verify that loading pauses during
+   combat. Retry unresolved items. Disable the reference module to check the
+   guidance, then re-enable it and repeat a lookup.

@@ -1,4 +1,4 @@
-ANCIENT TOME 0.8.0 — THE WAYFARER'S GRIMOIRE
+ANCIENT TOME 0.9.0 — THE WAYFARER'S GRIMOIRE
 World of Warcraft: Forever | Interface 16001
 
 INSTALL
@@ -30,6 +30,7 @@ COMMANDS
 /tome notes                    Original writable leaves
 /tome account                  Account-wide shared notes (also /tome shared)
 /tome area Ragefire Chasm       Find a destination's quests (RFC also works)
+/tome loot [dungeon]            Atlas dungeon loot directory (try /tome loot RFC)
 /tome gear                     Check usable equipment across all slots
 /tome auctions                 Favorites scans and price history (also /tome prices)
 /tome marks                    Bookmarked knowledge entries
@@ -211,3 +212,20 @@ combat, AH closure, changed favorites, another search, failure or a 30-second
 timeout. Cancelled scans leave previous observations intact. Wait 15 seconds
 between scans. No background/offline scan, purchases, bids or auction posts are
 performed. Auctionator and QuestieDB are not required for favorite scanning.
+
+DUNGEON LOOT
+Choose Atlas > Dungeon loot, or follow the link from a dungeon entry or its
+quest plan. Enable QuestieDB Forever and the reference module. Select a dungeon
+to see items the client identifies as Rare or better, including non-equipment.
+The first lookup prepares the index. Lookups pause in combat.
+
+Choose All, Drops or Rewards and search by item name, item ID or source.
+All counts unique items. An item can belong to both other lists. Both factions
+are included regardless of your quest and Armory filters. Hover to inspect an
+item. Click to see every recorded source in this dungeon and follow its links.
+Back returns to the same list. Click the recheck line to retry unverified IDs.
+
+An asterisk marks a player-reported drop. See REPORTED-DROPS-LICENSE.txt for
+credits. Records can be incomplete or outdated. The Atlas covers direct drops
+from creatures and objects and rewards for destination quests. It excludes
+vendor purchases, generic container contents and outdoor prerequisite steps.

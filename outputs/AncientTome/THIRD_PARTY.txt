@@ -1,4 +1,8 @@
-Ancient Tome 0.3.0 attribution
+Ancient Tome attribution
+
+Data/ReportedDrops.lua is an adaptation of the Forever Drop Tables shared
+dataset. See REPORTED-DROPS-LICENSE.txt for the CC BY-SA 4.0 license, changes,
+attribution and notices from the upstream contributors.
 
 The diagnostic error-snapshot approach and profession-window collection pattern
 were adapted from ForeverDevKit and CharacterJournal by ericosg.

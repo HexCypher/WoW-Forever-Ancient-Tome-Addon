@@ -81,6 +81,12 @@ function Q.MapForArea(area)
     if map and map > 0 and T.Compat:Call("C_Map.GetMapInfo", map) then return map end
 end
 
+function Q.DungeonRegion(id)
+    support()
+    local row=dungeons[id]
+    return row and row[3] and Q.name("area",row[3])
+end
+
 function Q.list(kind)
     if kind == "area" then support(); return areas end
     if kind == "dungeon" then support(); local ids = {}; for id in pairs(dungeons) do ids[#ids + 1] = id end; table.sort(ids); return ids end
@@ -134,7 +140,7 @@ function Q.get(kind, id)
             if loc[2] and loc[3] then e.locations[#e.locations + 1] = { area = loc[1], x = loc[2]/100, y = loc[3]/100 } end
         end
         if row[3] then T.Registry:Link(e, "Entrance region", "area", row[3]) end
-        e.facts[1] = { "Expedition record", "Entrance data from the Forever provider. Boss mechanics and loot require a verified encounter source." }
+        e.facts[1] = { "Expedition record", "Entrance data from the Forever provider. Boss mechanics are not included." }
         return e
     end
     if not api(kind).Exists(id) then return nil end

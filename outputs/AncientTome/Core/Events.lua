@@ -19,7 +19,9 @@ end
 function T:HandleCompendiumEvent(event,...)
     local first,second,third,fourth,fifth=...
     local live=self.Live
-    if event=="ITEM_DATA_LOAD_RESULT" then self.Equipment:Loaded(first,second)
+    if event=="ITEM_DATA_LOAD_RESULT" then
+        self.Equipment:Loaded(first,second)
+        self.DungeonLoot:Loaded(first,second)
     elseif event=="PLAYER_EQUIPMENT_CHANGED" or event=="PLAYER_LEVEL_UP" or event=="PLAYER_ENTERING_WORLD" then
         self.Equipment:Changed(event)
     end
@@ -67,6 +69,7 @@ function T:CompendiumCommand(command,value)
     if command=="options" or command=="config" then route={mode="options"}
     elseif command=="account" or command=="shared" then route={mode="chapter",chapter="accountnotes"}
     elseif command=="area" then route={mode="areas",query=value}
+    elseif command=="loot" then route={mode="dungeons",query=value or ""}
     elseif command=="auctions" or command=="prices" then route={mode="auctions"}
     elseif command=="gear" then self.Equipment:Open();return true
     elseif command=="icon"and value=="reset"then self.Launcher:Reset();self:SyncOptions();return true
@@ -110,6 +113,7 @@ function T:CompendiumCommand(command,value)
         message("Left-click the floating tome to open it; right-click for options. /tome options; /tome icon reset restores a hidden icon.")
         message("Compendium: /tome index, search <name>, entry <kind:id>, chapter <id>, guide, marks, modules, diagnostics, report.")
         message("/tome account opens shared notes. /tome area <zone or dungeon> gathers destination quests and prerequisite chains.")
+        message("/tome loot [dungeon] opens Rare or better drops and quest rewards in the Atlas.")
         message("/tome auctions opens favorite price history. Visit an auctioneer and click Scan favorites to record prices.")
         message("/tome gear checks gear within two required levels and compares every slot.")
         message("/tome filter kind=quest min=10 max=20 status=active source=static; /tome place <name>; /tome annotate <text>; /tome capture.")

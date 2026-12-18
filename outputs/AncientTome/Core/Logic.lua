@@ -4,6 +4,8 @@ T.Logic = L
 
 function L:Cancel()
     self.serial = self.serial + 1
+    local loot=T.DungeonLoot
+    if loot and loot.job and not loot.job.done then loot.job=nil end
     if self.timer and self.timer.Cancel then self.timer:Cancel() end
     self.timer, self.waiting = nil, nil
 end

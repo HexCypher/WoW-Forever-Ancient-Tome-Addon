@@ -82,7 +82,7 @@ for _,kind in ipairs({"Quest","Npc","Item","Object"})do
 end
 `,'harness');
 for(const name of ['dungeons','areaIdToUiMapId','subZoneToParentZone'])run(fs.readFileSync(path.join(root,'support/Forever/Zones',name+'.lua'),'utf8'),name);
-for(const name of ['Core/Compat.lua','Core/Registry.lua','Core/Logic.lua','Data/QuestieDB.lua','Data/Factions.lua','Core/AreaPlanner.lua']){
+for(const name of ['Core/Compat.lua','Core/Registry.lua','Core/Logic.lua','Data/QuestieDB.lua','Data/Factions.lua','Core/AreaPlanner.lua','Data/ReportedDrops.lua','Data/DungeonLoot.lua']){
  const source=fs.readFileSync('outputs/AncientTome/'+name,'utf8');run('(function(...)\n'+source+'\nend)("AncientTome",T)',name);
 }
 run(`
@@ -116,5 +116,49 @@ assert(T.Factions:Gear(85)=="Horde","Dirty Leather Vest vendors")
 assert(T.Factions:Gear(45)=="Shared","Squire's Shirt drop")
 assert(T.Factions:Gear(25)=="Unknown","Worn Shortsword without recorded sources")
 print("INSTALLED FACTION DATA PASSED: quest rewards, vendors, drops, missing sources and faction-specific plans.")
+
+-- Inspect real source links before quality filtering. Simulate only the client
+-- query and keep it below the inclusion threshold for every candidate.
+T.Registry:RegisterModule({id="atlas"})
+T.RenderKnowledge=function()end
+C_Item={GetItemInfo=function(id)return "Item "..id,"item:"..id,2 end}
+local D=T.DungeonLoot
+local dirs=D:Directory()
+assert(#dirs==28 and #D:Directory("RFC")==1 and D:Canonical(10001)==2017 and D:Canonical(10022)==2557)
+local job=D:Start(2437)
+while #jobs>0 do
+    local j=table.remove(jobs,1)
+    if not j.cancelled then j.fn() end
+    assert(job.tick<2000,"Loot index did not complete")
+end
+assert(job.done and not job.error and #job.items==0,job.error)
+local function linked(area,id,kind,source)
+    local item=D.index[area][id]
+    if item then for ref in pairs(item.sources) do
+        if ref.kind==kind and ref.id==source then return true end
+    end end
+    error("Missing "..area.." item "..id.." from "..kind.." "..source)
+end
+linked(2437,14145,"npc",11520) -- Cursed Felblade / Taragaman
+linked(1581,5191,"npc",639) -- Cruel Barb / VanCleef
+linked(1581,2041,"quest",166) -- Tunic of Westfall / The Defias Brotherhood
+linked(16667,280009,"npc",253201) -- Titanosaur
+linked(16667,287037,"npc",253215) -- Shaper's Robe
+linked(16667,279910,"quest",95925)
+linked(16667,279910,"quest",95926)
+local count,reported=0,0
+for _,d in ipairs(dirs) do
+    local drops,rewards=0,0
+    for _,entry in pairs(D.index[d.id]) do
+        if #entry.drops>0 then drops=drops+1 end
+        if #entry.rewards>0 then rewards=rewards+1 end
+        for _,kind in pairs(entry.sources) do if kind=="reported" then reported=reported+1 end end
+        count=count+1
+    end
+    assert(drops>0 and rewards>0,d.title.." lacks a source type")
+    if d.id==16667 then assert(rewards>=11,"Shaper's Terrace reward choices") end
+end
+assert(reported>0,"Supplemental drop links missing")
+print("INSTALLED DUNGEON DATA PASSED: "..#dirs.." groups with both sources, "..count.." dungeon-item pairs before quality filtering.")
 `,'assertions');
 console.log('Read-only baked-data check; live API behavior and dynamic corrections are not validated.');

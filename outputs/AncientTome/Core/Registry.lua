@@ -65,6 +65,7 @@ function R:SetEnabled(id, enabled)
     end
     self:Invalidate()
     if T.Logic then T.Logic:Cancel() end
+    if not enabled and (id=="reference" or id=="atlas") and T.DungeonLoot then T.DungeonLoot:Reset() end
     return true
 end
 

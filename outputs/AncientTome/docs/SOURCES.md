@@ -173,3 +173,37 @@ provide an item ID and, when available, a GUID or hyperlink. The native
 inventory key can identify an owned item. For other links the addon reads
 the signed [item suffix](https://warcraft.wiki.gg/wiki/ItemLink) and checks
 the level against the stored variants. Hovering never sends a market search.
+
+## 0.9.0 Dungeon loot
+
+The directory follows the [Forever dungeon list](https://warcraft.wiki.gg/wiki/Wowf)
+and groups wings under their parent dungeon. [QuestieDB Forever 1.1.11](https://github.com/Questie/QuestieDB/releases/tag/v1.1.11)
+supplies the names, dungeon groups, spawns, quest objectives and item source
+relationships at runtime. The client provides item quality and tooltips.
+Dungeon rewards include both factions and all recorded choices. The reader
+does not have to be eligible for an item for it to appear.
+
+[Forever Drop Tables](https://github.com/valcheffnet/DropTables/tree/4034df275d89d775b227ca96c16a8186f7e01f5a)
+contributes positive player reports for creature drops. The derived numeric
+table excludes skinning and player identifiers. See the
+[data license and attribution](../REPORTED-DROPS-LICENSE.txt). A source found
+only through these reports carries an asterisk. The data may contain errors
+or omit items. There are no inferred drop chances.
+
+Some Forever bosses lack instance locations or have only outdoor coordinates.
+The following encounter rosters informed the NPC ID corrections in
+`Data/DungeonLoot.lua`. The loot lists still use the source relationships above.
+
+- [City of Dalaran](https://www.wowhead.com/forever/dungeon-journal/city-of-dalaran/fel-ancient)
+  and [Excavation Site](https://www.wowhead.com/forever/dungeon-journal/excavation-site-wetlands/saltspine)
+- [The Drowned City](https://www.warcrafttavern.com/forever/guides/the-drowned-city/)
+  and [Krol'dok Stronghold](https://www.icy-veins.com/wow-forever/kroldok-stronghold-guide)
+- [The Shaper's Terrace](https://hyjal.cc/dungeons/shapers-terrace),
+  [optional bosses](https://mobalytics.gg/wow-forever/dungeons/the-shaper-s-terrace-complete-dungeon-guide-uncas)
+  and [shared drops](https://www.icy-veins.com/wow-forever/shapers-terrace-guide)
+
+The Shaper's Terrace quest category is 16985 and the instance is 16667.
+The reference lacks some reward links for [Digestible Research](https://playfulls.com/quest/95790-digestible-research),
+[Essence of Seeping Slimes](https://playfulls.com/quest/97049-essence-of-seeping-slimes)
+and [The Dark Crystal](https://playfulls.com/quest/95926-the-dark-crystal).
+The addon supplies those item IDs and combines duplicate sources.

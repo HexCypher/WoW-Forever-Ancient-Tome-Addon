@@ -98,6 +98,34 @@ function P:Pickup(id,choice)
     return #parts>0 and table.concat(parts,"; ") or "Pickup not recorded"
 end
 
+-- Both the planner and the Atlas use objectives and quest tags to locate a
+-- quest. A giver's town or an earlier step alone is not a destination.
+local objectiveKinds={"npc","object"}
+local sourceFields={{"npcDrops","npc"},{"objectDrops","object"}}
+function P:VisitDestinations(id,visit)
+    local zone=read("quest",id,"zoneOrSort")
+    if zone and visit("area",zone) then return "Recorded destination" end
+    local objectives=list(read("quest",id,"objectives"))
+    for n,kind in ipairs(objectiveKinds) do
+        for _,objective in ipairs(list(objectives[n])) do
+            if type(objective)=="table" and objective[1] and visit(kind,objective[1]) then return "Objective in this area" end
+        end
+    end
+    for _,objective in ipairs(list(objectives[3])) do
+        local item=type(objective)=="table" and objective[1]
+        -- Ordinary materials can drop almost anywhere. Require a quest item.
+        if item and read("item",item,"class")==12 then
+            for _,source in ipairs(sourceFields) do
+                for _,drop in ipairs(list(read("item",item,source[1]))) do
+                    if visit(source[2],drop) then return "Quest item sourced here" end
+                end
+            end
+        end
+    end
+    local trigger=list(read("quest",id,"triggerEnd"))
+    for location in pairs(list(trigger[2])) do if visit("area",location) then return "Quest event in this area" end end
+end
+
 -- A destination scan has one cancellable owner, yields every 20 quests, and never
 -- uses a giver's outdoor location as evidence that its objectives belong here.
 function P:Scan(area, callback, choice)
@@ -105,6 +133,7 @@ function P:Scan(area, callback, choice)
     if not R:Available(Q) then callback(nil,"QuestieDB Forever is unavailable.");return end
     local serial=L.serial
     local group=Q.AreaGroup(area)
+    if area==16667 then group[16985]=true end -- Shaper's Terrace quest category
     local ids=Q.list("quest")
     local cursor, phase, queueCursor = 1, "quests", 1
     local plan={area=area,quests={},preparation={},examined=0,choice=choice or "all"}
@@ -115,34 +144,12 @@ function P:Scan(area, callback, choice)
         return F:Matches(choice,sides[id])
     end
     local function inArea(kind,id)
+        if kind=="area" then return group[id] end
         local key=kind..":"..id
         if spawnCache[key]~=nil then return spawnCache[key] end
         local hit=false
         for location in pairs(list(read(kind,id,"spawns"))) do if group[location] then hit=true;break end end
         spawnCache[key]=hit;return hit
-    end
-    local function matches(id)
-        if group[read("quest",id,"zoneOrSort")] then return "Recorded destination" end
-        local objectives=list(read("quest",id,"objectives"))
-        for n,kind in ipairs({"npc","object"}) do
-            for _,objective in ipairs(list(objectives[n])) do
-                if type(objective)=="table" and objective[1] and inArea(kind,objective[1]) then return "Objective in this area" end
-            end
-        end
-        for _,objective in ipairs(list(objectives[3])) do
-            local item=type(objective)=="table" and objective[1]
-            -- Generic trade materials are obtainable in many zones; including those
-            -- would turn every cloth quest into a quest for every destination.
-            if item and read("item",item,"class")==12 then
-                for _,source in ipairs({{"npcDrops","npc"},{"objectDrops","object"}}) do
-                    for _,drop in ipairs(list(read("item",item,source[1]))) do
-                        if inArea(source[2],drop) then return "Quest item sourced here" end
-                    end
-                end
-            end
-        end
-        local trigger=list(read("quest",id,"triggerEnd"))
-        for location in pairs(list(trigger[2])) do if group[location] then return "Quest event in this area" end end
     end
     local function enqueue(id)
         for _,requirements in ipairs(P:Prerequisites(id)) do
@@ -177,7 +184,7 @@ function P:Scan(area, callback, choice)
                 local id=ids[cursor];cursor=cursor+1
                 if id then
                     plan.examined=plan.examined+1
-                    local reason=matches(id)
+                    local reason=P:VisitDestinations(id,inArea)
                     if reason and include(id) then
                         if #plan.quests<600 then
                             targets[id]=true;plan.quests[#plan.quests+1]={id=id,reason=reason,pickup=P:Pickup(id,choice),faction=sides[id]};enqueue(id)
@@ -239,6 +246,7 @@ function P:Rows(route,row)
         end,F:Get("quest"))
     end
     local title=route.title or Q.name("dungeon",route.area) or Q.name("area",route.area)
+    if T.DungeonLoot then T.DungeonLoot:Link(rows,row,route.area) end
     row(rows,"Choose another destination","Search by zone or dungeon name",nil,function()L:Navigate({mode="areas"})end)
     row(rows,"Progress filter",route.status or "All quests",nil,function()
         local nextStatus=({["All quests"]="Outstanding",Outstanding="Active",Active="Completed"})[route.status or "All quests"]

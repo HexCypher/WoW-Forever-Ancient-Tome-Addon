@@ -223,3 +223,21 @@ and plans filter before the result limits and retain progress criteria.
 Run `node work/validate-compendium.cjs` for simulated UI and data checks.
 `node work/verify-area-data.cjs` checks the separately installed QuestieDB
 metadata for RFC, earlier steps and representative gear sources.
+
+## 0.9.0 Atlas dungeon loot
+
+`Data/DungeonLoot.lua` builds a session index in timer batches on first use.
+The quest planner and loot index share destination rules. An item has a single
+entry per dungeon and references every matching creature, object and quest.
+The quality queue reads only the selected dungeon, allows up to 40 outstanding
+loads and handles ITEM_DATA_LOAD_RESULT. Navigation cancels pending work.
+Disabling Atlas or the reference module clears the index.
+
+`node work/validate-compendium.cjs` exercises item quality, load failures,
+combat, navigation, large catalogs, mixed sources and the rendered book.
+`node work/verify-area-data.cjs` also checks all 28 dungeon groups against the
+installed reference before quality filtering. It cannot verify live rarity.
+To verify the bundled supplement, run
+`node work/build-reported-drops.cjs --check --fetch` or replace `--fetch` with
+the path to the pinned JSON file. The script checks the source digest before
+parsing the data. Omit `--check` to rebuild the Lua table and its notices.
